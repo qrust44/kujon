@@ -3,6 +3,8 @@ import * as C from './core.js';
 import * as AI from './ai.js';
 import { blot } from './blot.js';
 import { buddy } from './pose.js';
+import * as Say from './say.js';
+import * as Pics from './pics.js';
 import { app, $, esc, fmt, rich, pl, cards, KIND, save, render, toast, go, find, icon, dialog } from './ui.js';
 
 const sub = () => find(app.run?.sid), get = id => sub()?.cards.find(c => c.id === id);
@@ -22,6 +24,10 @@ export function begin(s, type, mode, force) {
     const seenA = new Set(), q = C.shuffle(known(s).filter(c => c.kind === 'term'), base.seed).filter(c => !seenA.has(c.a) && seenA.add(c.a)).slice(0, 5);
     if (q.length < 3) return toast('Spojovačka potřebuje aspoň tři pojmy.');
     app.run = { ...base, ids: q.map(c => c.id), ok: [], bad: 0, sel: null };
+  } else if (type === 'poslech') {
+    const q = known(s).filter(c => c.kind !== 'pic').sort((a, b) => C.recall(a, t) - C.recall(b, t)).slice(0, 30);
+    if (!q.length) return toast('Zatím tu není co číst.');
+    app.run = { ...base, ids: q.map(c => c.id), at: 0, on: false, gap: 4 };
   } else if (type === 'ustni') {
     const q = C.shuffle(C.active(s).filter(c => c.kind === 'open'), base.seed).slice(0, 3);
     if (!q.length) return toast('Zatím tu není žádná otevřená otázka.');
@@ -74,12 +80,12 @@ function vCards() {
     body = !R.show ? `<label class="f"><span>Napiš, co víš. Klidně v bodech.</span><textarea id="mine">${esc(R.text)}</textarea></label>`
       : `${R.text.trim() ? `<div><div class="mut sm">Tvoje odpověď</div><div class="mine">${esc(R.text)}</div></div>` : ''}<div class="ans"><div class="row between"><b>Co z toho zaznělo?</b>${AI.has() && R.text.trim() && !R.note ? `<button class="btn line small" data-a="aigrade"${R.busy ? ' disabled' : ''}>${R.busy ? 'Opravuju…' : 'Nechat opravit AI'}</button>` : ''}</div>${ticks(c, R.ticks)}${R.note ? `<p class="mine">${esc(R.note)}</p>` : ''}</div>`;
     foot = R.show ? rates(c, suggest(share(c, R.ticks))) : '<button class="btn big wide" data-a="show">Porovnat s odpovědí</button>';
-  } else { body = R.show ? `<div class="ans">${rich(c.a)}</div>` : ''; foot = R.show ? rates(c, 3) : '<button class="btn big wide" data-a="show">Ukázat odpověď</button>'; }
+  } else { body = R.show && c.kind !== 'pic' ? `<div class="ans">${rich(c.a)}</div>` : ''; foot = R.show ? rates(c, 3) : '<button class="btn big wide" data-a="show">Ukázat odpověď</button>'; }
   const label = mode === 'pravda' ? 'Pravda, nebo lež?' : mode === 'psani' ? 'Napiš odpověď' : mode === 'abcd' ? 'Vyber správnou možnost' : KIND[c.kind];
-  return `<div class="wrap study"><article class="sheet card"><div class="mut sm">${label}${c.topic ? ' · ' + esc(c.topic) : ''}</div><div class="q${q.length > 80 ? ' long' : ''}">${fmt(q)}</div>${body}</article>${mode === 'psani' && R.ok === null ? foot : `<div class="foot">${foot}</div>`}</div>`;
+  return `<div class="wrap study"><article class="sheet card"><div class="row between nowrap top"><div class="mut sm">${label}${c.topic ? ' · ' + esc(c.topic) : ''}</div>${Say.can ? `<button class="icb ear" data-a="speak" aria-label="Přečíst nahlas" title="Přečíst nahlas">${icon('sound')}</button>` : ''}</div><div class="q${q.length > 80 ? ' long' : ''}">${fmt(q)}</div>${c.kind === 'pic' ? Pics.show(s, c, R.show || R.ok !== null) : ''}${body}</article>${mode === 'psani' && R.ok === null ? foot : `<div class="foot">${foot}</div>`}</div>`;
 }
 function rateIt(r) {
-  const R = app.run, s = sub(), it = R.q[0], c = get(it.id), t = C.today(), i = s.cards.indexOf(c), first = !R.seen[c.id], { undo, ...prev } = R;
+  Say.stop(); const R = app.run, s = sub(), it = R.q[0], c = get(it.id), t = C.today(), i = s.cards.indexOf(c), first = !R.seen[c.id], { undo, ...prev } = R;
   R.undo = { run: structuredClone(prev), card: structuredClone(c), did: structuredClone(s.did) };
   // Do plánu se počítá jen první odpověď dne v denní dávce.
   if (first && R.type === 'den') { s.cards[i] = C.rate(c, r, t); s.hist[t] = C.readiness(C.active(s), t); }
@@ -104,6 +110,32 @@ function match(b) {
     return render();
   }
   R.bad++; R.sel = null; render(); $('#match').classList.add('no'); toast('Tohle k sobě nepatří.');
+}
+
+/* poslech: otázka, pauza, odpověď, a dál sám od sebe */
+let loop = 0, lock = null;
+const wait = s => new Promise(ok => setTimeout(ok, s * 1000));
+export const quiet = () => { loop++; Say.stop(); lock?.release?.().catch(() => { }); lock = null; if (app.run?.on) app.run.on = false; };
+async function play() {
+  quiet(); const R = app.run, me = loop, live = () => me === loop && app.run === R; R.on = true; R.end = false;
+  navigator.wakeLock?.request('screen').then(l => live() ? lock = l : l.release()).catch(() => { });
+  while (live()) {
+    const c = get(R.ids[R.at]);
+    if (c) {
+      R.show = false; render(); await Say.say(c.kind === 'cloze' ? 'Doplň: ' + c.q : c.q); if (!live()) return; await wait(R.gap); if (!live()) return;
+      R.show = true; render(); await Say.say(c.a); if (!live()) return; await wait(1.2); if (!live()) return;
+    }
+    if (R.at + 1 >= R.ids.length) { quiet(); R.end = true; return render(); }
+    R.at++;
+  }
+}
+const skip = n => () => { const R = app.run, on = R.on; quiet(); R.at = Math.min(R.ids.length - 1, Math.max(0, R.at + n)); R.show = false; on ? play() : render(); };
+function vPoslech() {
+  const R = app.run; if (R.end) return end('Doposloucháno', `${cards(R.ids.length)}. Do plánu se to nepočítá, je to opakování navíc.`, '<button class="btn line" data-a="again">Pustit znovu</button>');
+  const c = get(R.ids[R.at]); if (!c) return end('Kartička zmizela', 'Mezitím je smazaná.');
+  return `<div class="wrap study"><article class="sheet card"><div class="mut sm">Poslech${c.topic ? ' · ' + esc(c.topic) : ''}</div><div class="q${c.q.length > 80 ? ' long' : ''}">${fmt(c.q)}</div>${R.show ? `<div class="ans">${rich(c.a)}</div>` : ''}</article>
+<div class="f"><span>Pauza na přemýšlení</span><div class="pick">${[2, 4, 8].map(n => `<button data-a="gap" data-v="${n}" aria-pressed="${R.gap === n}">${n} s</button>`).join('')}</div></div>${Say.czech() ? '' : '<p class="mine" style="margin-top:14px">Zařízení nemá český hlas, výslovnost bude divná. Přidáš ho v nastavení telefonu nebo počítače u převodu textu na řeč.</p>'}<p class="sm mut" style="margin-top:14px">Nech rozsvícenou obrazovku, po zamčení telefon čtení většinou zastaví.</p>
+<div class="foot"><div class="trio"><button class="btn line" data-a="prev"${R.at ? '' : ' disabled'}>Zpět</button><button class="btn big" data-a="${R.on ? 'pause' : 'play'}">${R.on ? 'Zastavit' : 'Pustit'}</button><button class="btn line" data-a="skip"${R.at + 1 < R.ids.length ? '' : ' disabled'}>Další</button></div></div></div>`;
 }
 
 function vUstni() {
@@ -136,14 +168,14 @@ function vTest() {
     else if (it.mode === 'pravda') b = `<p class="claim">${fmt(claim(c, s, sd))}</p>` + [['1', 'Pravda'], ['0', 'Lež']].map(([k, n]) => `<label class="${done ? (k === '1') === truth(c, sd) ? 'good' : a === k ? 'bad' : '' : ''}"><input type="radio" name="q${i}" id="q${i}-${k}" value="${k}" data-ans="${i}"${a === k ? ' checked' : ''}${done ? ' disabled' : ''}><span>${n}</span></label>`).join('') + (done && !truth(c, sd) ? `<p class="mut">Správně: ${fmt(c.a)}</p>` : '');
     else if (it.mode === 'psani') b = done ? `<p>Tvoje odpověď: <b>${esc(a) || 'nic'}</b>${v ? '' : `. Správně: <b>${fmt(w.a)}</b>`}</p>${!C.same(a || '', w.a) && a ? `<label><input type="checkbox" id="w${i}" data-tick="w${i}"${R.ticks['w' + i] ? ' checked' : ''}><span>Uznat</span></label>` : ''}` : `<input type="text" id="a${i}" data-ans="${i}" autocomplete="off" aria-label="Odpověď" value="${esc(a)}">`;
     else b = done ? `${a ? `<div class="mine">${esc(a)}</div>` : ''}${ticks(c, R.ticks, i + '-')}${R.notes[i] ? `<p class="mine">${esc(R.notes[i])}</p>` : ''}` : `<textarea id="a${i}" data-ans="${i}" aria-label="Odpověď">${esc(a)}</textarea>`;
-    return `<li><div class="row between nowrap top"><b>${fmt(q)}</b><span class="mut sm pts">${done ? `${Math.round(v * 10) / 10} z ${m}` : `${m} b.`}</span></div>${b}</li>`;
+    return `<li><div class="row between nowrap top"><b>${fmt(q)}</b><span class="mut sm pts">${done ? `${Math.round(v * 10) / 10} z ${m}` : `${m} b.`}</span></div>${c.kind === 'pic' ? Pics.show(s, c, done) : ''}${b}</li>`;
   }).join('')}</ol></div>${done ? `<button class="btn big wide" data-a="testsave">Uložit výsledek ${Math.round(pct * 100)} %</button>` : '<button class="btn big wide" data-a="submit">Odevzdat</button>'}</div>`;
 }
 
-export const view = () => { const R = app.run; if (!R || !sub()) return ''; return { den: vCards, cvik: vCards, spoj: vSpoj, ustni: vUstni, test: vTest }[R.type](); };
+export const view = () => { const R = app.run; if (!R || !sub()) return ''; return { den: vCards, cvik: vCards, spoj: vSpoj, ustni: vUstni, test: vTest, poslech: vPoslech }[R.type](); };
 const auto = ok => { const R = app.run; if (R.ok !== null) return; R.ok = ok; render(); };
 // Lišta při učení: zavřít, postup, vrátit.
-export const bar = () => { const R = app.run, s = sub(); return `<button class="icb" data-a="${R.type === 'test' && R.stage !== 'hotovo' ? 'askend' : 'endrun'}" aria-label="Ukončit učení" title="Ukončit učení">${icon('x')}</button>${R.q?.length ? top(R.done, R.total) : `<b class="grow">${esc(s?.name)}</b>`}${R.undo && R.q?.length ? `<button class="icb" data-a="undo" aria-label="Vrátit poslední kartičku" title="Vrátit poslední kartičku">${icon('undo')}</button>` : ''}`; };
+export const bar = () => { const R = app.run, s = sub(); return `<button class="icb" data-a="${R.type === 'test' && R.stage !== 'hotovo' ? 'askend' : 'endrun'}" aria-label="Ukončit učení" title="Ukončit učení">${icon('x')}</button>${R.q?.length ? top(R.done, R.total) : R.type === 'poslech' && !R.end ? top(R.at + 1, R.ids.length) : `<b class="grow">${esc(s?.name)}</b>`}${R.undo && R.q?.length ? `<button class="icb" data-a="undo" aria-label="Vrátit poslední kartičku" title="Vrátit poslední kartičku">${icon('undo')}</button>` : ''}`; };
 export const act = {
   askend: () => Object.values(app.run.ans).some(Boolean) ? dialog('<div class="gap"><h2>Zahodit rozdělaný test?</h2><p>Odpovědi se neuloží.</p><div class="row"><button class="btn" data-a="close">Pokračovat v testu</button><button class="btn line" data-a="dropend">Zahodit</button></div></div>') : act.endrun(), dropend: () => { $('#dlg').close(); act.endrun(); },
   show: () => { app.run.show = true; render(); }, rate: b => rateIt(+b.dataset.r), next: () => rateIt(app.run.ok ? 3 : 1), guess: () => rateIt(1), accept1: () => rateIt(3),
@@ -159,7 +191,9 @@ export const act = {
   submit: () => { app.run.stage = 'oprava'; app.run.time = Date.now() - app.run.t0; render(); scrollTo(0, 0); },
   aitest: () => ai(async R => { const s = sub(); for (const [i, it] of R.items.entries()) if (it.mode === 'slovy' && (R.ans[i] || '').trim()) { const c = get(it.id), g = await AI.grade(c.q, C.points(c.a), R.ans[i]); g.hit.forEach(k => R.ticks[i + '-' + k] = true); R.notes[i] = g.note; } R.graded = true; }),
   testsave: () => { const s = sub(), R = app.run, x = score(R, s); s.tests.push({ day: C.today(), pct: Math.round(x.pct * 1000) / 1000, n: x.rows.length }); did(s, 'test'); R.stage = 'hotovo'; save(); render(); scrollTo(0, 0); },
-  endrun: () => { const id = app.run?.sid; app.run = null; go(id ? `p-${id}-prehled` : 'zkousky'); },
+  play, pause: () => { quiet(); render(); }, skip: skip(1), prev: skip(-1), gap: b => { app.run.gap = +b.dataset.v; render(); },
+  speak: () => { const R = app.run, c = get(R.q[0].id); Say.say((R.q[0].mode === 'psani' ? C.written(c).q : c.q) + (R.show || R.ok !== null ? '\n' + (R.q[0].mode === 'psani' ? C.written(c).a : c.a) : '')); },
+  endrun: () => { quiet(); const id = app.run?.sid; app.run = null; go(id ? `p-${id}-prehled` : 'zkousky'); },
 };
 export function input(t) {
   const R = app.run; if (!R) return false;

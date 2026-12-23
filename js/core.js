@@ -279,7 +279,7 @@ export function parseNotes(text) {
     }
     flush();
   }
-  if (!tags.length) cards.push(...parseProse(text));
+  if (!tags.length) cards.push(...parseProse(text).map(c => ({ ...c, g: 1 }))); // g: jen odhad, při kontrole jde první
   const seen = new Set();
   return cards.filter(c => { const k = (c.kind === 'open' ? 'o' : '') + c.q.toLowerCase(); return c.q && c.a && !seen.has(k) && seen.add(k); });
 }
@@ -318,15 +318,17 @@ ${notes ? `Materiály:
 ${notes.trim()}` : 'Materiály najdeš v přiložených souborech.'}`;
 
 /* ---------- balíčky ---------- */
-export const pack = s => JSON.stringify({ kujon: 1, name: s.name, cards: s.cards.map(({ kind, q, a, topic, wrong, w }) => ({ kind, q, a, topic, wrong, w })) });
+export const pack = s => JSON.stringify({ kujon: 1, name: s.name, cards: s.cards.filter(c => c.kind !== 'pic').map(({ kind, q, a, topic, wrong, w }) => ({ kind, q, a, topic, wrong, w })) });
 // Kartička z cizího zdroje (balíček, AI): jen známá pole a správné typy.
 export function safeCard(c) {
   const s = v => typeof v === 'string' ? v.trim() : ''; if (!c || !s(c.q) || !s(c.a)) return null;
-  const o = { kind: ['card', 'term', 'cloze', 'open'].includes(c.kind) ? c.kind : 'card', q: s(c.q), a: s(c.a), topic: s(c.topic) };
+  const o = { kind: ['card', 'term', 'cloze', 'open', 'pic'].includes(c.kind) ? c.kind : 'card', q: s(c.q), a: s(c.a), topic: s(c.topic) };
   const w = Array.isArray(c.wrong) ? c.wrong.map(s).filter(x => x && x !== o.a).slice(0, 3) : []; if (w.length) o.wrong = w;
-  if ([1, 2, 3].includes(+c.w)) o.w = +c.w; return o;
+  if ([1, 2, 3].includes(+c.w)) o.w = +c.w;
+  if (o.kind === 'pic') { if (!Array.isArray(c.box) || c.box.length !== 4 || !c.box.every(x => Number.isFinite(x) && x >= 0 && x <= 1)) return null; o.p = s(c.p); o.box = c.box.slice(); }
+  return o;
 }
 export function unpack(text) {
   let o; try { o = JSON.parse(text.trim()); } catch { return null; }
-  return o?.kujon === 1 && Array.isArray(o.cards) ? { name: String(o.name || '').slice(0, 80), cards: o.cards.map(safeCard).filter(Boolean) } : null;
+  return o?.kujon === 1 && Array.isArray(o.cards) ? { name: String(o.name || '').slice(0, 80), cards: o.cards.map(safeCard).filter(c => c && c.kind !== 'pic') } : null;
 }

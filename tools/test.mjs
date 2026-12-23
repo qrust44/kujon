@@ -42,4 +42,16 @@ const ti = c.parseNotes('OTÁZKA: a?\nODPOVĚĎ: b\nŠPATNĚ: x | y | z\nDŮLEŽ
 const pr = c.parseNotes('Legitimita je přesvědčení lidí, že vláda má právo vládnout. To je důležité vědět pro každého studenta.\nVersailleská smlouva byla podepsána v roce 1919 v zámku nedaleko Paříže. Cílem je ukázat, že na tom záleží úplně všem.\n\nSuverenita označuje nejvyšší a nezávislou moc na daném území.');
 console.log(pr.map(x => `${x.kind}: ${x.q} = ${x.a}`).join('\n')); assert.equal(pr.length, 3); assert.equal(c.wrongs({ ...pr.find(x => x.kind === 'cloze'), id: 'a' }, []).length, 3);
 const t = performance.now(); c.forecast({ exam: c.addDays(day, 60), methods: [], cards: many(600) }, day); console.log('odhad 600 karet, 60 dní:', Math.round(performance.now() - t), 'ms');
+// Tabulky: Quizlet, Anki, CSV
+{ const { parseTable: pt } = await import('../js/table.js'), { calendar } = await import('../js/cal.js');
+  assert.deepEqual(pt('pes\tdog\nkočka\tcat').map(x => [x.kind, x.q, x.a]), [['term', 'pes', 'dog'], ['term', 'kočka', 'cat']]);
+  assert.equal(pt('Obyčejný text, který má čárky.\nA druhý řádek, taky.'), null); assert.equal(pt('a;b\nc;d', 'x.txt'), null);
+  assert.deepEqual(pt('Pojem;Význam\n"a;1";"řekl ""ne"""\nc;d', 'x.csv').map(x => [x.q, x.a]), [['a;1', 'řekl "ne"'], ['c', 'd']]);
+  const an = pt('#separator:tab\n#html:true\n#guid column:1\n#notetype column:2\n#deck column:3\n#tags column:6\nx1\tBasic\tŠkola::Dějepis\t"<b>Kdo</b> byl&nbsp;Caesar?<br>"\t"<div>Vůdce</div><div>vojevůdce</div>"\tt1\nx2\tCloze\tŠkola::Dějepis\tRoku {{c1::1918}} vznikl {{c2::stát::co}}\t\t');
+  assert.deepEqual(an.map(x => [x.kind, x.q, x.a, x.topic]), [['card', 'Kdo byl Caesar?', 'Vůdce\nvojevůdce', 'Dějepis'], ['cloze', 'Roku […] vznikl stát', '1918', 'Dějepis'], ['cloze', 'Roku 1918 vznikl […]', 'stát', 'Dějepis']]);
+  // Kalendář: 1. 1. 2027 je pátek, volno v neděli, zkouška v pondělí 18. 1.
+  const x = calendar({ id: 'a1', name: 'Dějiny, práva; a politika '.repeat(4), exam: '2027-01-18', off: [0] }, '2027-01-01', { time: '17:00', mins: 20, url: 'https://kujon.hrot.org/', now: new Date(2027, 0, 1, 18) });
+  assert.match(x, /DTSTART:20270102T170000/); assert.match(x, /BYDAY=MO,TU,WE,TH,FR,SA;UNTIL=20270117T235959/); assert.match(x, /DTSTART:20270117T170000/, 'neděle těsně před zkouškou'); assert.match(x, /DTSTART;VALUE=DATE:20270118/); assert(x.replace(/\r\n /g, '').includes('Dějiny\\, práva\\;')); assert(x.split('\r\n').every(l => Buffer.byteLength(l) <= 75)); }
+// Obrázkové kartičky neprojdou balíčkem, špatné souřadnice neprojdou vůbec
+assert.equal(c.safeCard({ kind: 'pic', q: 'a', a: 'b', p: 'x', box: [0, 0, 2, 1] }), null); assert.equal(c.unpack(c.pack({ name: 'x', cards: [{ kind: 'pic', q: 'a', a: 'b', p: 'x', box: [0, 0, .2, .1] }, { kind: 'card', q: 'c', a: 'd' }] })).cards.length, 1);
 console.log('OK');

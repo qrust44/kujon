@@ -30,10 +30,12 @@ async function office(buf, ext) {
     }).join('\n');
   }).join('\n\n');
 }
-export const ACCEPT = '.md,.markdown,.txt,.pdf,.docx,.pptx,.json';
+export const ACCEPT = '.md,.markdown,.txt,.pdf,.docx,.pptx,.csv,.tsv,.json';
 export async function read(file) {
   const ext = file.name.split('.').pop().toLowerCase();
   if (file.size > 60e6) throw Error('Soubor je větší než 60 MB.');
+  if (ext === 'apkg' || ext === 'colpkg') throw Error('Z Anki potřebuju textový export, návod je v Materiálech.');
+  if (file.type.startsWith('image/')) throw Error('Obrázky patří do části Obrázky u předmětu.');
   if (['doc', 'ppt', 'odt', 'odp'].includes(ext)) throw Error('Tenhle formát neumím. Ulož ho jako PDF, DOCX nebo PPTX.');
   const t = ext === 'pdf' ? await pdf(await file.arrayBuffer()) : ext === 'docx' || ext === 'pptx' ? await office(await file.arrayBuffer(), ext) : await file.text();
   if (/\u0000/.test(t)) throw Error('Tohle nevypadá jako text.');

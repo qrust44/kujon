@@ -31,6 +31,10 @@ Písma: Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/f
 
 **Data:** záloha se ukládá jako soubor (na telefonu přes sdílení), po dvou týdnech bez ní se připomene, obnovení se ptá, než něco přepíše. Prohlížeč se žádá o trvalé uložení. Vzhled jde přepnout ručně (`kujon.vzhled`). Když vyjde nová verze, stránka se sama jednou obnoví, ale nikdy při učení nebo vyplňování.
 
+**Kartičky bez AI:** rychlé psaní (Enter, Enter, další), import textového exportu z Anki, Quizletu a CSV (`js/table.js`), obrázky se zakrytými popisky (`js/pics.js`, uložené zmenšené v IndexedDB pod klíči `pic:*`, v záloze uvnitř souboru). Co aplikace najde v materiálech, jde nejdřív ke kontrole (`subject.inbox`) a do plánu až po potvrzení. Odhady ze souvislého textu jsou při kontrole zvlášť.
+
+**Navíc:** učení a zkouška do kalendáře jako `.ics` (`js/cal.js`), předčítání a poslech hlasem zařízení (`js/say.js`), nic se nestahuje.
+
 ## Vývoj
 Při každé změně zvýšit verzi ve `version.json`, `js/ui.js` a `sw.js`; hlídá to `python3 tools/check.py`.
 Čisté HTML, CSS a ES moduly, bez buildu. `python3 -m http.server 8123`, pak `node tools/test.mjs` a `node tools/e2e.cjs`.
