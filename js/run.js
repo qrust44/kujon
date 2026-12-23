@@ -2,6 +2,7 @@
 import * as C from './core.js';
 import * as AI from './ai.js';
 import { blot } from './blot.js';
+import { buddy } from './pose.js';
 import { app, $, esc, fmt, rich, pl, cards, KIND, save, render, toast, go, find } from './ui.js';
 
 const sub = () => find(app.run?.sid), get = id => sub()?.cards.find(c => c.id === id);
@@ -42,7 +43,7 @@ export function begin(s, type, mode, force) {
 const blank = () => ({ show: false, text: '', ticks: {}, pick: null, ok: null, note: '', busy: false });
 
 const back = '<button class="btn big" data-a="endrun">Zpátky na předmět</button>';
-const end = (h, p, extra = '') => `<div class="wrap end">${blot('rad')}<h1>${h}</h1><p>${p}</p><div class="row">${back}${extra}</div></div>`;
+const end = (h, p, extra = '') => `<div class="wrap end">${buddy('jasa')}<h1>${h}</h1><p>${p}</p><div class="row">${back}${extra}</div></div>`;
 const top = (n, of, right = '') => `<div class="row nowrap"><div class="prog" role="progressbar" aria-label="Postup" aria-valuemin="0" aria-valuemax="${of}" aria-valuenow="${n}"><i style="width:${n / of * 100}%"></i></div><span class="sm">${n} z ${of}</span>${right}</div>`;
 const ticks = (c, st, pre = '') => `<div class="ticks">${C.points(c.a).map((p, i) => `<label><input type="checkbox" id="t${pre}${i}" data-tick="${pre}${i}"${st[pre + i] ? ' checked' : ''}><span>${fmt(p)}</span></label>`).join('')}</div>`;
 const share = (c, st, pre = '') => { const n = C.points(c.a).length; let k = 0; for (let i = 0; i < n; i++) if (st[pre + i]) k++; return k / n; };
@@ -125,7 +126,7 @@ function score(R, s) {
 }
 function vTest() {
   const R = app.run, s = sub(), { rows, pct } = score(R, s);
-  if (R.stage === 'hotovo') { const g = C.gradeFor(s, pct), G = C.grades(s); return `<div class="wrap end">${blot(pct >= .5 ? 'rad' : 'kouka')}<h1>${Math.round(pct * 100)} %</h1><p>U skutečné zkoušky by to bylo asi ${Math.round(pct * G.E)} z ${G.E} bodů${g ? `, celkem na <b>${esc(g)}</b>` : ', a to by na složení nestačilo'}.${G.open ? ' Části, které ještě nemáš obodované, v tom nejsou.' : ''}</p><div class="row">${back}<button class="btn line" data-a="again">Jiný test</button></div></div>`; }
+  if (R.stage === 'hotovo') { const g = C.gradeFor(s, pct), G = C.grades(s); return `<div class="wrap end">${buddy(pct >= .5 ? 'absolvent' : 'rozlity')}<h1>${Math.round(pct * 100)} %</h1><p>U skutečné zkoušky by to bylo asi ${Math.round(pct * G.E)} z ${G.E} bodů${g ? `, celkem na <b>${esc(g)}</b>` : ', a to by na složení nestačilo'}.${G.open ? ' Části, které ještě nemáš obodované, v tom nejsou.' : ''}</p><div class="row">${back}<button class="btn line" data-a="again">Jiný test</button></div></div>`; }
   const done = R.stage !== 'psani', openTxt = rows.some(r => r.it.mode === 'slovy' && (r.a || '').trim());
   return `<div class="wrap study"><div class="row between"><h1 class="mid">Zkouška nanečisto</h1><b id="clock" class="num"></b></div><p>${done ? 'Opravené. U otevřených otázek odškrtni, co ti zaznělo.' : `${pl(rows.length, 'otázka', 'otázky', 'otázek')}. Odpovědi se ukážou až po odevzdání.`}</p>${done && AI.has() && openTxt && !R.graded ? `<button class="btn line" data-a="aitest"${R.busy ? ' disabled' : ''}>${R.busy ? 'Opravuju…' : 'Otevřené nechat opravit AI'}</button>` : ''}
 <div class="sheet paper"><ol>${rows.map(({ c, a, v, m, it, i, sd }) => {

@@ -23,6 +23,10 @@ Písma: Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/f
 
 **Úvodní animace** (`js/intro.js`, styly na konci `app.css`, asi 3,9 s, jednou za spuštění): kápne inkoust, rozstříkne se v kaňku, spadnou jí brýle, rozhlédne se, dopadnou písmena „kujon“, podtrhne je zvýrazňovač a aplikace se otevře průletem skrz pravé sklo. Ťuknutím jde přeskočit, při omezení pohybu se jen krátce ukáže hotové logo. Znovu ji pustíš v Datech.
 
+**Maskot v pózách** (`js/pose.js`, pohyb v `app.css`): v záhlaví zůstává jen logo (`js/blot.js`), jinde má Kujon ruce, nohy a rekvizity podle situace: `jede` na zvýrazňovači (domů, je co dělat), `vyhlizi` s otazníkem na knihách (prázdno, forma zkoušky), `kalendar` (kdy tě co čeká), `ji` papíry (chybí nebo se čtou materiály), `cte`, `pise`, `panika` (nalejvárna), `spi` (volno), `jasa` (hotovo), `absolvent` (po zkoušce, zvládnutý test), `rozlity` (nezvládnutý test). `buddy()` je postava, na kterou jde ťuknout, `peek()` vykukuje zpoza karty předmětu a výrazem říká, jak na tom předmět je. V klidu se nic nehýbe, postava ožije až pod myší (a poskočí po ťuknutí).
+
+**Orientace:** stálý obsah (`index()` v `js/app.js`): Dnes a zkoušky, předměty podle data a u otevřeného všechny jeho části s počty, Data. Na počítači je po straně, pod 1000 px pod tlačítkem Obsah a předmět má navíc záložky. Domovská stránka jde vždy ve stejném pořadí: na dnešek, zkoušky podle data (do týdne, do měsíce, později), příštích 14 dní.
+
 ## Vývoj
 Při každé změně zvýšit verzi ve `version.json`, `js/ui.js` a `sw.js`; hlídá to `python3 tools/check.py`.
 Čisté HTML, CSS a ES moduly, bez buildu. `python3 -m http.server 8123`, pak `node tools/test.mjs` a `node tools/e2e.cjs`.

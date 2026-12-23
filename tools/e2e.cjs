@@ -5,8 +5,10 @@ async function run(b, tag, w, h, scheme) {
   const errs = [], p = await (await b.newContext({ viewport: { width: w, height: h }, colorScheme: scheme })).newPage(); p.setDefaultTimeout(6000);
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const shot = async n => { await p.evaluate(() => document.fonts.ready); const o = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('svg')).slice(0, 3).map(e => e.tagName + '.' + e.className)); assert.deepEqual(o, [], `${tag} ${n} přetéká`); if (OUT) await p.screenshot({ path: `${OUT}/${tag}-${n}.png`, fullPage: true }); };
-  const tab = async t => { await p.click(`.tabs a[href$="-${t}"]`); await p.waitForFunction(t => location.hash.endsWith(t), t); };
+  const tab = async t => { await p.click(`${w >= 1000 ? '.parts' : '.tabs'} a[href$="-${t}"]`); await p.waitForFunction(t => location.hash.endsWith(t), t); };
   await p.goto(URL); await p.waitForSelector('#splash.go'); await p.waitForSelector('.exam'); await p.click('#splash'); await p.waitForSelector('#splash', { state: 'detached' }); assert.equal(await p.locator('.exam').count(), 2); await shot('zkousky');
+  if (w < 1000) { await p.click('.menu'); await p.waitForSelector('.index .sub'); await shot('obsah'); await p.keyboard.press('Escape'); assert(!await p.isVisible('.index')); }
+  await p.waitForTimeout(100); assert.equal(await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length), 0, 'v klidu se nic nehýbe');
   await p.click('.exam:has-text("sociologie")'); await p.waitForSelector('.todo'); await shot('prehled');
   for (const t of ['plan', 'uceni', 'materialy', 'zkouska']) { await tab(t); await shot(t); }
   // denní dávka
@@ -23,14 +25,14 @@ async function run(b, tag, w, h, scheme) {
   await p.click('.end [data-a=endrun]'); await p.waitForSelector('.todo .done');
   await p.reload(); await p.waitForSelector('.todo .done');
   // jednotlivé způsoby
-  for (const m of ['karty', 'abcd', 'psani', 'pravda', 'slovy']) { await tab('uceni'); await p.click(`[data-m=${m}]`); await p.waitForSelector('.card'); await p.click('#top [data-a=endrun]'); await p.waitForSelector('.tabs'); }
+  for (const m of ['karty', 'abcd', 'psani', 'pravda', 'slovy']) { await tab('uceni'); await p.click(`[data-m=${m}]`); await p.waitForSelector('.card'); await p.click('#top [data-a=endrun]'); await p.waitForSelector('.shead'); }
   await tab('uceni'); await p.click('[data-m=spoj]'); await p.waitForSelector('.match'); await shot('spoj');
   for (const id of await p.$$eval('.match>div:first-child button', l => l.map(x => x.dataset.id))) { await p.click(`[data-side=l][data-id="${id}"]`); await p.click(`[data-side=r][data-id="${id}"]`); }
   await p.waitForSelector('.end'); await p.click('[data-a=endrun]');
-  await tab('uceni'); await p.click('[data-m=ustni]'); await p.waitForSelector('.lots'); await shot('ustni'); await p.click('.lots button'); await shot('ustni2'); await p.fill('#mine', 'osnova'); await p.click('[data-a=oralend]'); await p.click('.ticks label'); await p.click('[data-a=oralsave]'); await p.waitForSelector('.tabs');
+  await tab('uceni'); await p.click('[data-m=ustni]'); await p.waitForSelector('.lots'); await shot('ustni'); await p.click('.lots button'); await shot('ustni2'); await p.fill('#mine', 'osnova'); await p.click('[data-a=oralend]'); await p.click('.ticks label'); await p.click('[data-a=oralsave]'); await p.waitForSelector('.shead');
   await tab('uceni'); await p.click('[data-m=test]'); await p.waitForSelector('.paper'); await p.locator('.paper input[type=radio]').first().check(); await shot('test'); await p.click('[data-a=submit]'); await p.waitForSelector('[data-a=testsave]'); if (await p.$('.paper .ticks label')) await p.click('.paper .ticks label'); await shot('test2'); await p.click('[data-a=testsave]'); await p.waitForSelector('.end'); await shot('test3'); await p.click('[data-a=endrun]'); await p.waitForSelector('.tests');
-  await tab('uceni'); await p.click('a[href$=karticky]'); await p.waitForSelector('#rows'); await p.fill('#find', 'weber'); await shot('karticky'); await p.click('#rows [data-a=edit]'); await p.fill('#et', 'Nové'); await p.click('dialog .btn');
-  await tab('uceni'); await p.click('a[href$=tahak]'); await p.waitForSelector('.crib'); await shot('tahak');
+  await tab('uceni'); await p.click('.out[href$=karticky]'); await p.waitForSelector('#rows'); await p.fill('#find', 'weber'); await shot('karticky'); await p.click('#rows [data-a=edit]'); await p.fill('#et', 'Nové'); await p.click('dialog .btn');
+  await tab('uceni'); await p.click('.out[href$=tahak]'); await p.waitForSelector('.crib'); await shot('tahak');
   // nalejvárna
   await p.click('.logo'); await p.click('.exam:has-text("Dějepis")'); await p.waitForSelector('text=Nalejvárna'); await shot('nalejvarna');
   // průvodce
