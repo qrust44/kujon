@@ -1,6 +1,6 @@
 // Společné: stav, texty, dialog, ukládání.
 import * as store from './store.js';
-export const NAME = 'Kujon', VERSION = '0.7.0', STATE = 'V přípravě';
+export const NAME = 'Kujon', VERSION = '0.7.1', STATE = 'V přípravě';
 export const app = { S: null, run: null, wiz: null, proc: null, render: () => { } };
 export const $ = s => document.querySelector(s);
 export const render = () => app.render(), find = id => app.S.subjects.find(s => s.id === id);
