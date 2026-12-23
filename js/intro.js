@@ -1,6 +1,13 @@
 /* Úvodní animace: kápne inkoust, z kaňky ožije Kujon, spadnou mu brýle a aplikace se otevře průletem skrz ně.
    Obyčejný skript hned na začátku stránky, aby byl vidět dřív než cokoli jiného. Přehrát znovu: kujonIntro(true). */
 (() => {
+  // Vzhled musí platit dřív, než se cokoli vykreslí.
+  window.kujonLook = v => {
+    try { if (v) localStorage.setItem('kujon.vzhled', v); else v = localStorage.getItem('kujon.vzhled'); } catch { }
+    if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; else if (!window.claude || v === 'auto') delete document.documentElement.dataset.theme;
+    const d = v === 'dark' || v !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches, m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = d ? '#24104F' : '#F7A9BC';
+  };
+  kujonLook();
   const BODY = 'M98 22c17-6 27 8 43 10 19 3 34-5 45 9 10 13-1 26 5 41 6 16 22 23 18 41-4 19-24 17-34 31-8 12-3 29-19 35-15 6-25-9-41-9-17 0-27 14-43 7-15-7-10-24-20-36C41 138 21 137 17 118c-4-18 13-26 19-42 5-14-3-29 8-39 13-12 36-4 54-15z';
   const SPOTS = [[220, 47, 9], [235, 70, 5], [-1, 170, 9], [8, 42, 6], [-10, 62, 3.5]], FLY = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283 + (i % 3) * .13, d = 135 + i * 53 % 85; return [Math.cos(a) * d, Math.sin(a) * d * .85, 3 + i * 7 % 6]; });
   const HOLD = 3050, still = matchMedia('(prefers-reduced-motion: reduce)').matches;

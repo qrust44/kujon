@@ -27,6 +27,10 @@ Písma: Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/f
 
 **Orientace:** stálý obsah (`index()` v `js/app.js`): Dnes a zkoušky, předměty podle data a u otevřeného všechny jeho části s počty, Data. Na počítači je po straně, pod 1000 px pod tlačítkem Obsah a předmět má navíc záložky. Domovská stránka jde vždy ve stejném pořadí: na dnešek, zkoušky podle data (do týdne, do měsíce, později), příštích 14 dní.
 
+**Pohodlí:** při učení je nahoře jedna lišta (zavřít, postup, vrátit) a na telefonu zůstávají tlačítka dole u palce. Po dokončení aplikace nabídne rovnou další věc na dnešek. Ikona bez textu je jen tam, kde je její význam zažitý (obsah, zavřít, vrátit, upravit, smazat, hvězdička), a vždy má popis pro čtečky.
+
+**Data:** záloha se ukládá jako soubor (na telefonu přes sdílení), po dvou týdnech bez ní se připomene, obnovení se ptá, než něco přepíše. Prohlížeč se žádá o trvalé uložení. Vzhled jde přepnout ručně (`kujon.vzhled`). Když vyjde nová verze, stránka se sama jednou obnoví, ale nikdy při učení nebo vyplňování.
+
 ## Vývoj
 Při každé změně zvýšit verzi ve `version.json`, `js/ui.js` a `sw.js`; hlídá to `python3 tools/check.py`.
 Čisté HTML, CSS a ES moduly, bez buildu. `python3 -m http.server 8123`, pak `node tools/test.mjs` a `node tools/e2e.cjs`.

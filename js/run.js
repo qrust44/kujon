@@ -3,7 +3,7 @@ import * as C from './core.js';
 import * as AI from './ai.js';
 import { blot } from './blot.js';
 import { buddy } from './pose.js';
-import { app, $, esc, fmt, rich, pl, cards, KIND, save, render, toast, go, find } from './ui.js';
+import { app, $, esc, fmt, rich, pl, cards, KIND, save, render, toast, go, find, icon, dialog } from './ui.js';
 
 const sub = () => find(app.run?.sid), get = id => sub()?.cards.find(c => c.id === id);
 const did = (s, k) => { const t = C.today(); (s.did[t] ||= []).includes(k) || s.did[t].push(k); s.hist[t] = C.readiness(C.active(s), t); };
@@ -42,8 +42,9 @@ export function begin(s, type, mode, force) {
 }
 const blank = () => ({ show: false, text: '', ticks: {}, pick: null, ok: null, note: '', busy: false });
 
-const back = '<button class="btn big" data-a="endrun">Zpátky na předmět</button>';
-const end = (h, p, extra = '') => `<div class="wrap end">${buddy('jasa')}<h1>${h}</h1><p>${p}</p><div class="row">${back}${extra}</div></div>`;
+// Po dokončení nabídne rovnou další věc na dnešek, ať není potřeba ji hledat.
+const back = () => { const n = app.next?.(app.run.sid); return `${n ? `<button class="btn big" data-a="${n.x.k}" data-id="${n.s.id}">Dál: ${esc(n.x.n.toLowerCase())}${n.s.id === app.run.sid ? '' : `, ${esc(n.s.name)}`}</button>` : ''}<button class="btn${n ? ' line' : ' big'}" data-a="endrun">Zpátky na předmět</button>`; };
+const end = (h, p, extra = '') => `<div class="wrap end">${buddy('jasa')}<h1>${h}</h1><p>${p}</p><div class="row">${back()}${extra}</div></div>`;
 const top = (n, of, right = '') => `<div class="row nowrap"><div class="prog" role="progressbar" aria-label="Postup" aria-valuemin="0" aria-valuemax="${of}" aria-valuenow="${n}"><i style="width:${n / of * 100}%"></i></div><span class="sm">${n} z ${of}</span>${right}</div>`;
 const ticks = (c, st, pre = '') => `<div class="ticks">${C.points(c.a).map((p, i) => `<label><input type="checkbox" id="t${pre}${i}" data-tick="${pre}${i}"${st[pre + i] ? ' checked' : ''}><span>${fmt(p)}</span></label>`).join('')}</div>`;
 const share = (c, st, pre = '') => { const n = C.points(c.a).length; let k = 0; for (let i = 0; i < n; i++) if (st[pre + i]) k++; return k / n; };
@@ -75,7 +76,7 @@ function vCards() {
     foot = R.show ? rates(c, suggest(share(c, R.ticks))) : '<button class="btn big wide" data-a="show">Porovnat s odpovědí</button>';
   } else { body = R.show ? `<div class="ans">${rich(c.a)}</div>` : ''; foot = R.show ? rates(c, 3) : '<button class="btn big wide" data-a="show">Ukázat odpověď</button>'; }
   const label = mode === 'pravda' ? 'Pravda, nebo lež?' : mode === 'psani' ? 'Napiš odpověď' : mode === 'abcd' ? 'Vyber správnou možnost' : KIND[c.kind];
-  return `<div class="wrap study">${top(R.done, R.total, R.undo ? '<button class="txt sm" data-a="undo">Zpět</button>' : '')}<article class="sheet card"><div class="mut sm">${label}${c.topic ? ' · ' + esc(c.topic) : ''}</div><div class="q${q.length > 80 ? ' long' : ''}">${fmt(q)}</div>${body}</article>${foot}</div>`;
+  return `<div class="wrap study"><article class="sheet card"><div class="mut sm">${label}${c.topic ? ' · ' + esc(c.topic) : ''}</div><div class="q${q.length > 80 ? ' long' : ''}">${fmt(q)}</div>${body}</article>${mode === 'psani' && R.ok === null ? foot : `<div class="foot">${foot}</div>`}</div>`;
 }
 function rateIt(r) {
   const R = app.run, s = sub(), it = R.q[0], c = get(it.id), t = C.today(), i = s.cards.indexOf(c), first = !R.seen[c.id], { undo, ...prev } = R;
@@ -126,7 +127,7 @@ function score(R, s) {
 }
 function vTest() {
   const R = app.run, s = sub(), { rows, pct } = score(R, s);
-  if (R.stage === 'hotovo') { const g = C.gradeFor(s, pct), G = C.grades(s); return `<div class="wrap end">${buddy(pct >= .5 ? 'absolvent' : 'rozlity')}<h1>${Math.round(pct * 100)} %</h1><p>U skutečné zkoušky by to bylo asi ${Math.round(pct * G.E)} z ${G.E} bodů${g ? `, celkem na <b>${esc(g)}</b>` : ', a to by na složení nestačilo'}.${G.open ? ' Části, které ještě nemáš obodované, v tom nejsou.' : ''}</p><div class="row">${back}<button class="btn line" data-a="again">Jiný test</button></div></div>`; }
+  if (R.stage === 'hotovo') { const g = C.gradeFor(s, pct), G = C.grades(s); return `<div class="wrap end">${buddy(pct >= .5 ? 'absolvent' : 'rozlity')}<h1>${Math.round(pct * 100)} %</h1><p>U skutečné zkoušky by to bylo asi ${Math.round(pct * G.E)} z ${G.E} bodů${g ? `, celkem na <b>${esc(g)}</b>` : ', a to by na složení nestačilo'}.${G.open ? ' Části, které ještě nemáš obodované, v tom nejsou.' : ''}</p><div class="row">${back()}<button class="btn line" data-a="again">Jiný test</button></div></div>`; }
   const done = R.stage !== 'psani', openTxt = rows.some(r => r.it.mode === 'slovy' && (r.a || '').trim());
   return `<div class="wrap study"><div class="row between"><h1 class="mid">Zkouška nanečisto</h1><b id="clock" class="num"></b></div><p>${done ? 'Opravené. U otevřených otázek odškrtni, co ti zaznělo.' : `${pl(rows.length, 'otázka', 'otázky', 'otázek')}. Odpovědi se ukážou až po odevzdání.`}</p>${done && AI.has() && openTxt && !R.graded ? `<button class="btn line" data-a="aitest"${R.busy ? ' disabled' : ''}>${R.busy ? 'Opravuju…' : 'Otevřené nechat opravit AI'}</button>` : ''}
 <div class="sheet paper"><ol>${rows.map(({ c, a, v, m, it, i, sd }) => {
@@ -141,7 +142,10 @@ function vTest() {
 
 export const view = () => { const R = app.run; if (!R || !sub()) return ''; return { den: vCards, cvik: vCards, spoj: vSpoj, ustni: vUstni, test: vTest }[R.type](); };
 const auto = ok => { const R = app.run; if (R.ok !== null) return; R.ok = ok; render(); };
+// Lišta při učení: zavřít, postup, vrátit.
+export const bar = () => { const R = app.run, s = sub(); return `<button class="icb" data-a="${R.type === 'test' && R.stage !== 'hotovo' ? 'askend' : 'endrun'}" aria-label="Ukončit učení" title="Ukončit učení">${icon('x')}</button>${R.q?.length ? top(R.done, R.total) : `<b class="grow">${esc(s?.name)}</b>`}${R.undo && R.q?.length ? `<button class="icb" data-a="undo" aria-label="Vrátit poslední kartičku" title="Vrátit poslední kartičku">${icon('undo')}</button>` : ''}`; };
 export const act = {
+  askend: () => Object.values(app.run.ans).some(Boolean) ? dialog('<div class="gap"><h2>Zahodit rozdělaný test?</h2><p>Odpovědi se neuloží.</p><div class="row"><button class="btn" data-a="close">Pokračovat v testu</button><button class="btn line" data-a="dropend">Zahodit</button></div></div>') : act.endrun(), dropend: () => { $('#dlg').close(); act.endrun(); },
   show: () => { app.run.show = true; render(); }, rate: b => rateIt(+b.dataset.r), next: () => rateIt(app.run.ok ? 3 : 1), guess: () => rateIt(1), accept1: () => rateIt(3),
   pick: b => { const R = app.run, c = get(R.q[0].id); if (R.pick !== null) return; R.pick = +b.dataset.i; auto(C.options(c, sub().cards, R.seed + (R.seen[c.id] || 0))[R.pick].ok); },
   tf: b => { const R = app.run, c = get(R.q[0].id); auto(!!b.dataset.v === truth(c, R.seed + (R.seen[c.id] || 0))); },
