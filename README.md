@@ -1,0 +1,32 @@
+# Kujon – učení na zkoušky z vlastních poznámek
+
+Webová aplikace pro počítač i telefon. Zadáš předmět, datum zkoušky a body, nahraješ materiály a dostaneš denní plán, kartičky, testy a výpočet, kolik bodů ti chybí na známku. Bez účtu, bez serveru, bez měsíčních nákladů. Data zůstávají v prohlížeči (IndexedDB). Patří do rodiny [hrot.org](https://hrot.org). Stav: v přípravě.
+
+## Stavba
+- **Zkoušky:** přehled všech předmětů, dnešní čas a společná zátěž na 14 dní.
+- **Předmět** má pět záložek: Přehled (co dnes, body, odhad, mezery), Plán (den po dni), Učení (způsoby, kartičky, tahák), Materiály, Nastavení (zkouška, body, čas).
+- **Průvodce** (`#novy`): sylabus → datum → body → forma a způsoby → materiály.
+
+## Jak to funguje
+- **Materiály** (`js/files.js`): PDF, DOCX, PPTX, MD a TXT se čtou v prohlížeči. `parseNotes` v `js/core.js` najde vyznačené pojmy, otázky, body pod nadpisy, a v souvislém textu věty „X je …“ a letopočty.
+- **AI je dobrovolná a cizí:** appka připraví prompt, člověk ho vloží do své AI a odpověď vrátí zpátky. `js/ai.js` umí i přímé napojení uvnitř artefaktu, ale je vypnuté (artefakt nedeklaruje `sample`). Vlastní placený klíč ani server appka nemá a mít nemá.
+- **Opakování:** FSRS (ts-fsrs 5.4.2), cílová vybavitelnost 90 %. Do plánu se počítá první odpověď dne v denní dávce, den končí ve 4 ráno.
+- **Plán:** nové kartičky se rozdělí do pracovních dní, poslední tři dny se vše zopakuje. Zkoušky nanečisto rozvrhuje `milestones`.
+- **Nalejvárna** (`cramPick`): když zbývají nejvýš tři dny, vybere podle důležitosti jen to, co se vejde do času, a den předem to zopakuje.
+- **Body** (`grades`): kolik chybí ze zkoušky na každou známku, když zbylé části dopadnou nejlíp a nejhůř.
+- **Kolik si vybavíš:** průměr odhadu FSRS, neprobraná kartička je 0. Je to odhad, ne předpověď známky.
+
+## Identita
+Růžový piják, fialový inkoust, bílý sešit s okrajem a žlutý zvýrazňovač. Maskot a logo je kaňka v brýlích (`js/blot.js`).
+Růžová `#F7A9BC`, inkoust `#24104F`, bílá `#FFFFFF`, zvýrazňovač `#FFE94A`. Tmavý režim barvy prohodí.
+Písma: Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/font.py`) a Atkinson Hyperlegible Next (OFL).
+
+**Úvodní animace** (`js/intro.js`, styly na konci `app.css`, asi 3,9 s, jednou za spuštění): kápne inkoust, rozstříkne se v kaňku, spadnou jí brýle, rozhlédne se, dopadnou písmena „kujon“, podtrhne je zvýrazňovač a aplikace se otevře průletem skrz pravé sklo. Ťuknutím jde přeskočit, při omezení pohybu se jen krátce ukáže hotové logo. Znovu ji pustíš v Datech.
+
+## Vývoj
+Při každé změně zvýšit verzi ve `version.json`, `js/ui.js` a `sw.js`; hlídá to `python3 tools/check.py`.
+Čisté HTML, CSS a ES moduly, bez buildu. `python3 -m http.server 8123`, pak `node tools/test.mjs` a `node tools/e2e.cjs`.
+Jméno, verze a stav jsou nahoře v `js/ui.js`, verze i ve `version.json`.
+
+## Zatím chybí
+Návod „Přidat na plochu“ jako v Soustu, angličtina, synchronizace mezi zařízeními jinak než zálohou.

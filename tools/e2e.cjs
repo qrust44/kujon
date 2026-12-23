@@ -1,0 +1,52 @@
+// Server v kořeni projektu: python3 -m http.server 8123. Použití: node tools/e2e.cjs [složka na snímky] [složka se soubory s.docx, s.pdf, p.pptx]
+const { chromium } = require('playwright'), assert = require('assert'), fs = require('fs'), OUT = process.argv[2], FX = process.argv[3];
+const URL = 'http://localhost:8123/', iso = n => { const d = new Date(Date.now() - 4 * 3600e3 + n * 864e5); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
+async function run(b, tag, w, h, scheme) {
+  const errs = [], p = await (await b.newContext({ viewport: { width: w, height: h }, colorScheme: scheme })).newPage(); p.setDefaultTimeout(6000);
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const shot = async n => { await p.evaluate(() => document.fonts.ready); const o = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('svg')).slice(0, 3).map(e => e.tagName + '.' + e.className)); assert.deepEqual(o, [], `${tag} ${n} přetéká`); if (OUT) await p.screenshot({ path: `${OUT}/${tag}-${n}.png`, fullPage: true }); };
+  const tab = async t => { await p.click(`.tabs a[href$="-${t}"]`); await p.waitForFunction(t => location.hash.endsWith(t), t); };
+  await p.goto(URL); await p.waitForSelector('#splash.go'); await p.waitForSelector('.exam'); await p.click('#splash'); await p.waitForSelector('#splash', { state: 'detached' }); assert.equal(await p.locator('.exam').count(), 2); await shot('zkousky');
+  await p.click('.exam:has-text("sociologie")'); await p.waitForSelector('.todo'); await shot('prehled');
+  for (const t of ['plan', 'uceni', 'materialy', 'zkouska']) { await tab(t); await shot(t); }
+  // denní dávka
+  await tab('prehled'); await p.click('[data-a=den]'); await p.waitForSelector('.card'); let n = 0; const modes = new Set();
+  while (await p.$('.card')) {
+    assert(n++ < 60);
+    const m = await p.$('.opts') ? 'abcd' : await p.$('[data-a=tf]') ? 'pravda' : await p.$('form[data-f=write]') ? 'psani' : 'show';
+    if (!modes.has(m)) { modes.add(m); await shot('dav-' + m); }
+    if (m === 'abcd') { await p.click('.opts button'); await shot('dav-abcd2'); await p.click('[data-a=next]'); }
+    else if (m === 'pravda') { await p.click('[data-a=tf]'); await p.click('[data-a=next]'); }
+    else if (m === 'psani') { await p.fill('#mine', 'nesmysl'); await p.keyboard.press('Enter'); await p.click('[data-a=accept1]'); }
+    else { if (await p.$('#mine')) await p.fill('#mine', 'Moje <b>x</b>'); await p.click('[data-a=show]'); await shot('dav-odpoved'); if (n === 1) { await p.keyboard.press('3'); await p.click('[data-a=undo]'); await p.waitForSelector('.rates'); } await p.click('[data-r="3"]'); }
+  }
+  await p.click('.end [data-a=endrun]'); await p.waitForSelector('.todo .done');
+  await p.reload(); await p.waitForSelector('.todo .done');
+  // jednotlivé způsoby
+  for (const m of ['karty', 'abcd', 'psani', 'pravda', 'slovy']) { await tab('uceni'); await p.click(`[data-m=${m}]`); await p.waitForSelector('.card'); await p.click('#top [data-a=endrun]'); await p.waitForSelector('.tabs'); }
+  await tab('uceni'); await p.click('[data-m=spoj]'); await p.waitForSelector('.match'); await shot('spoj');
+  for (const id of await p.$$eval('.match>div:first-child button', l => l.map(x => x.dataset.id))) { await p.click(`[data-side=l][data-id="${id}"]`); await p.click(`[data-side=r][data-id="${id}"]`); }
+  await p.waitForSelector('.end'); await p.click('[data-a=endrun]');
+  await tab('uceni'); await p.click('[data-m=ustni]'); await p.waitForSelector('.lots'); await shot('ustni'); await p.click('.lots button'); await shot('ustni2'); await p.fill('#mine', 'osnova'); await p.click('[data-a=oralend]'); await p.click('.ticks label'); await p.click('[data-a=oralsave]'); await p.waitForSelector('.tabs');
+  await tab('uceni'); await p.click('[data-m=test]'); await p.waitForSelector('.paper'); await p.locator('.paper input[type=radio]').first().check(); await shot('test'); await p.click('[data-a=submit]'); await p.waitForSelector('[data-a=testsave]'); if (await p.$('.paper .ticks label')) await p.click('.paper .ticks label'); await shot('test2'); await p.click('[data-a=testsave]'); await p.waitForSelector('.end'); await shot('test3'); await p.click('[data-a=endrun]'); await p.waitForSelector('.tests');
+  await tab('uceni'); await p.click('a[href$=karticky]'); await p.waitForSelector('#rows'); await p.fill('#find', 'weber'); await shot('karticky'); await p.click('#rows [data-a=edit]'); await p.fill('#et', 'Nové'); await p.click('dialog .btn');
+  await tab('uceni'); await p.click('a[href$=tahak]'); await p.waitForSelector('.crib'); await shot('tahak');
+  // nalejvárna
+  await p.click('.logo'); await p.click('.exam:has-text("Dějepis")'); await p.waitForSelector('text=Nalejvárna'); await shot('nalejvarna');
+  // průvodce
+  await p.goto(URL + '#novy'); await p.waitForSelector('#syl'); await shot('w0');
+  await p.fill('#syl', `Předmět: Politika <img src=x onerror=alert(1)>\nHodnocení:\n- Závěrečný test 60 bodů, otevřené otázky a možnosti\n- Esej 25 bodů\n- Aktivita 15 bodů\nA: 90–100\nB: 80–89\nC: 70–79\n1. Politické strany`); await p.click('[data-a=syl]'); await p.waitForSelector('#f-name');
+  assert.match(await p.inputValue('#f-name'), /Politika/); await p.fill('#f-exam', iso(12)); await shot('w1'); await p.click('[data-a=wnext]');
+  await p.fill('#p1g', '20'); await p.keyboard.press('Tab'); await p.click('[data-k=goal]:has-text("B")'); assert.match(await p.textContent('.mine:has-text("potřebuješ")'), /45 až 60 z 60/); await shot('w2'); await p.click('[data-a=wnext]');
+  assert.equal(await p.getAttribute('[data-v=open]', 'aria-pressed'), 'true'); await p.click('[data-k=mins][data-v="45"]'); await p.click('[data-k=off]:has-text("ne")'); assert.equal(await p.getAttribute('[data-k=off]:has-text("ne")', 'aria-pressed'), 'true', 'volný den'); await shot('w3'); await p.click('[data-a=wnext]');
+  if (FX) { await p.setInputFiles('#wfile', ['s.docx', 's.pdf', 'p.pptx'].map(f => `${FX}/${f}`).filter(f => fs.existsSync(f))); await p.waitForSelector('.wiz .items li'); await p.waitForTimeout(700); } await shot('w4');
+  await p.click('[data-a=wdone]'); await p.waitForSelector('.shead'); await p.waitForTimeout(500);
+  if (FX) { await tab('materialy'); await shot('hotovo'); console.log(tag, (await p.locator('.items li').allTextContents()).join(' | ')); }
+  await tab('materialy'); await p.fill('#paste', 'TÉMA: X\nOTÁZKA: Jedna?\nODPOVĚĎ: Ano\nŠPATNĚ: a | b | c\nDŮLEŽITOST: 3\nVYSVĚTLI: Proč?\nBODY:\n- a\n- b'); await p.click('[data-a=paste]'); await p.waitForSelector('text=Vložený text'); await p.waitForFunction(() => /2 kartičky/.test(document.querySelector('#toast').textContent));
+  // záloha tam a zpět
+  await p.context().grantPermissions(['clipboard-read', 'clipboard-write']); await p.goto(URL + '#data'); await p.waitForSelector('#rest'); await shot('data'); await p.click('[data-a=backup]'); const d = await p.evaluate(() => navigator.clipboard.readText()); assert.equal(JSON.parse(d).subjects.length, 3);
+  await p.fill('#rest', '{"v":2}'); await p.click('[data-a=restore]'); assert.match(await p.textContent('#toast'), /nevypadá/); await p.fill('#rest', d); await p.click('[data-a=restore]'); await p.waitForSelector('.exam'); assert.equal(await p.locator('.exam').count(), 3);
+  await p.click('[data-a=nosamples]'); await p.click('.exam'); await tab('zkouska'); await p.click('[data-a=delsub]'); await p.click('[data-a=delsub2]'); await p.waitForSelector('text=Z čeho tě čeká'); await shot('prazdno');
+  assert.deepEqual(errs, [], tag); console.log(tag, 'OK', [...modes].join(','));
+}
+(async () => { const b = await chromium.launch(); const r = await Promise.allSettled([run(b, 'pc', 1200, 850, 'light'), run(b, 'tel', 390, 800, 'dark'), run(b, 'mini', 360, 700, 'light')]); await b.close(); for (const x of r) if (x.status === 'rejected') { console.error(x.reason); process.exitCode = 1; } })();
