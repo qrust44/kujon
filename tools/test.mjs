@@ -55,3 +55,27 @@ const t = performance.now(); c.forecast({ exam: c.addDays(day, 60), methods: [],
 // Obrázkové kartičky neprojdou balíčkem, špatné souřadnice neprojdou vůbec
 assert.equal(c.safeCard({ kind: 'pic', q: 'a', a: 'b', p: 'x', box: [0, 0, 2, 1] }), null); assert.equal(c.unpack(c.pack({ name: 'x', cards: [{ kind: 'pic', q: 'a', a: 'b', p: 'x', box: [0, 0, .2, .1] }, { kind: 'card', q: 'c', a: 'd' }] })).cards.length, 1);
 console.log('OK');
+// Angličtina: každý text z kódu má překlad se stejnými místy {0} a nic nepřebývá.
+{
+  const fs = await import('fs'), I = await import('../js/i18n.js'), EN = (await import('../js/en.js')).default, store = await import('../js/store.js'), used = new Set(), dir = new URL('../js/', import.meta.url);
+  const S = `'((?:[^'\\\\]|\\\\.)*)'`, un = s => s.replace(/\\n/g, '\n').replace(/\\(.)/g, '$1');
+  for (const f of fs.readdirSync(dir)) { if (f === 'en.js') continue; const x = fs.readFileSync(new URL(f, dir), 'utf8');
+    for (const m of x.matchAll(new RegExp(`\\btr\\(${S}`, 'g'))) used.add(un(m[1]));
+    for (const m of x.matchAll(new RegExp(`${S}, ${S}, ${S}\\)`, 'g'))) if (m.input.slice(0, m.index).match(/pl\([^']*$/)) [m[1], m[2], m[3]].forEach(k => used.add(k));
+    const h = x.match(/HEAD = '([^']+)'/) || x.match(/OURS = '([^']+)'/); if (h) h[1].split('|').forEach(k => used.add(k)); }
+  // Interní hodnoty se překládat nesmí, jinak se rozbijí data.
+  for (const f of ['app.js', 'run.js', 'store.js', 'pics.js', 'core.js']) assert(!/(\b(kind|stage|type|mode|k|level): |stage = |includes\(|[!=]== )tr\(|tr\('den'\)/.test(fs.readFileSync(new URL(f, dir), 'utf8')), f + ' překládá interní hodnotu');
+  const holes = s => [...new Set(s.match(/\{\d\}/g))].sort().join();
+  for (const k of used) { assert(k in EN, 'chybí překlad: ' + k); assert.equal(holes(EN[k]), holes(k), k); }
+  for (const k in EN) assert(used.has(k), 'překlad navíc: ' + k);
+  I.setLang('en'); assert.equal(c.METHODS.karty[0], 'Cards'); assert.equal(c.SCALES.ss[0][0], 'A');
+  const [a, b] = store.samples(); assert.equal(a.cards.length, 14); assert.equal(b.cards.length, 11); assert(!store.touched(a) && !store.touched(b)); assert(!/[ěščřžů]/.test(JSON.stringify([a.name, a.parts, b.name])));
+  const own = c.parseNotes(c.prompt('X', '')); assert.deepEqual(own.map(x => [x.kind, x.w]), [['card', 2], ['open', 3]], 'formát z anglického promptu jde načíst'); assert.equal(own[0].wrong.length, 3); assert.equal(c.points(own[1].a).length, 2);
+  const pr = c.parseNotes('# Cells\nMitosis is the process by which a cell divides into two identical daughter cells. The main reason is that the body needs to grow over time. The Berlin Wall fell in 1989 after weeks of protests across the country. A ribosome is a small structure that builds proteins from amino acids. This is a sentence that should not be used as a term.');
+  assert.deepEqual(pr.filter(x => x.g).map(x => x.q), ['Mitosis', 'The Berlin Wall fell in […] after weeks of protests across the country.', 'Ribosome']);
+  const y = c.parseSyllabus('Course: Modern History\nFinal exam: January 12, 2027, 60 points, multiple choice\nEssay 25 points\nParticipation 15 points\nA: 90-100\nB: 80-89\nC: 70-79\nWeek 1: The French Revolution\nWeek 2: Napoleon');
+  assert.equal(y.name, 'Modern History'); assert.equal(y.exam, '2027-01-12'); assert.deepEqual(y.parts.map(p => [p.n, p.max, p.exam]), [['Exam', 60, true], ['Essay', 25, false], ['Participation', 15, false]]); assert.equal(y.scale.length, 3); assert.deepEqual(y.formats, ['abcd']); assert.deepEqual(y.topics, ['The French Revolution', 'Napoleon']);
+  assert.equal(c.parseSyllabus('Exam on 3rd March 2027').exam, '2027-03-03'); assert(c.same('munich agreement', 'The Munich Agreement'));
+  I.setLang('cs'); assert.equal(c.METHODS.karty[0], 'Kartičky'); assert.equal(c.SCALES.ss[0][0], '1'); assert.equal(store.samples()[0].cards.length, 14);
+  console.log('angličtina:', used.size, 'textů');
+}

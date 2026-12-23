@@ -35,10 +35,12 @@ Písma: Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/f
 
 **Navíc:** učení a zkouška do kalendáře jako `.ics` (`js/cal.js`), předčítání a poslech hlasem zařízení (`js/say.js`), nic se nestahuje.
 
+**Čeština a angličtina:** přepínač je v Datech a nastavení, přepne se hned a bez obnovení. Bez výběru rozhodne prohlížeč (čeština a slovenština česky, jinak anglicky), kdo aplikaci používal před verzí 1.1, zůstane v češtině. V kódu je české znění v `tr('…')` (`js/i18n.js`), překlad pod stejným textem v `js/en.js`; čísla a jména jdou přes `{0}`. Seznamy textů mimo funkce patří do `live()`, ať se při přepnutí přepíšou. Interní hodnoty (`kind`, `stage`) se nepřekládají. `parseNotes` a `parseSyllabus` rozumí i anglickým materiálům a předčítá se jazykem kartiček.
+
 ## Vývoj
 Při každé změně zvýšit verzi ve `version.json`, `js/ui.js` a `sw.js`; hlídá to `python3 tools/check.py`.
-Čisté HTML, CSS a ES moduly, bez buildu. `python3 -m http.server 8123`, pak `node tools/test.mjs` a `node tools/e2e.cjs`.
+Čisté HTML, CSS a ES moduly, bez buildu. `python3 -m http.server 8123`, pak `node tools/test.mjs` (hlídá i chybějící překlady), `node tools/e2e.cjs` a `node tools/en.cjs` (celá aplikace anglicky).
 Jméno, verze a stav jsou nahoře v `js/ui.js`, verze a stav i ve `version.json` (čte ho hrot.org/projects.html). Patička je v `js/support.js`: vlevo autoři s pixelovou hvězdou Hrotu, uprostřed podpora, vpravo verze a kód. Prázdný `STATE` znamená vydáno a nic se nepíše, jinak je za verzí třeba „V přípravě“.
 
 ## Zatím chybí
-Návod „Přidat na plochu“ jako v Soustu, angličtina, synchronizace mezi zařízeními jinak než zálohou.
+Návod „Přidat na plochu“ jako v Soustu, synchronizace mezi zařízeními jinak než zálohou.

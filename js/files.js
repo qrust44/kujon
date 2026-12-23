@@ -1,4 +1,5 @@
 // Text ze souborů, všechno přímo v prohlížeči: md, txt, pdf, docx, pptx.
+import { tr } from './i18n.js';
 const lib = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function pdf(buf) {
   const p = await import('../vendor/pdf.js');
@@ -33,12 +34,12 @@ async function office(buf, ext) {
 export const ACCEPT = '.md,.markdown,.txt,.pdf,.docx,.pptx,.csv,.tsv,.json';
 export async function read(file) {
   const ext = file.name.split('.').pop().toLowerCase();
-  if (file.size > 60e6) throw Error('Soubor je větší než 60 MB.');
-  if (ext === 'apkg' || ext === 'colpkg') throw Error('Z Anki potřebuju textový export, návod je v Materiálech.');
-  if (file.type.startsWith('image/')) throw Error('Obrázky patří do části Obrázky u předmětu.');
-  if (['doc', 'ppt', 'odt', 'odp'].includes(ext)) throw Error('Tenhle formát neumím. Ulož ho jako PDF, DOCX nebo PPTX.');
+  if (file.size > 60e6) throw Error(tr('Soubor je větší než 60 MB.'));
+  if (ext === 'apkg' || ext === 'colpkg') throw Error(tr('Z Anki potřebuju textový export, návod je v Materiálech.'));
+  if (file.type.startsWith('image/')) throw Error(tr('Obrázky patří do části Obrázky u předmětu.'));
+  if (['doc', 'ppt', 'odt', 'odp'].includes(ext)) throw Error(tr('Tenhle formát neumím. Ulož ho jako PDF, DOCX nebo PPTX.'));
   const t = ext === 'pdf' ? await pdf(await file.arrayBuffer()) : ext === 'docx' || ext === 'pptx' ? await office(await file.arrayBuffer(), ext) : await file.text();
-  if (/\u0000/.test(t)) throw Error('Tohle nevypadá jako text.');
-  if (t.replace(/\s/g, '').length < 20) throw Error(ext === 'pdf' ? 'V PDF není text, nejspíš je to sken.' : 'Soubor je prázdný.');
+  if (/\u0000/.test(t)) throw Error(tr('Tohle nevypadá jako text.'));
+  if (t.replace(/\s/g, '').length < 20) throw Error(ext === 'pdf' ? tr('V PDF není text, nejspíš je to sken.') : tr('Soubor je prázdný.'));
   return t.replace(/\n{3,}/g, '\n\n').trim();
 }

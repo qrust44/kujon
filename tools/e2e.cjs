@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), assert = require('assert'), fs = require('fs'), OUT = process.argv[2], FX = process.argv[3];
 const URL = 'http://localhost:8123/', iso = n => { const d = new Date(Date.now() - 4 * 3600e3 + n * 864e5); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 async function run(b, tag, w, h, scheme) {
-  const errs = [], p = await (await b.newContext({ viewport: { width: w, height: h }, colorScheme: scheme })).newPage(); p.setDefaultTimeout(6000);
+  const errs = [], p = await (await b.newContext({ locale: 'cs-CZ', viewport: { width: w, height: h }, colorScheme: scheme })).newPage(); p.setDefaultTimeout(6000);
   await p.addInitScript(() => { window.said = []; speechSynthesis.speak = u => { said.push(u.text); setTimeout(() => u.onend?.({}), 5); }; });
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const shot = async n => { await p.evaluate(() => document.fonts.ready); const o = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('svg')).slice(0, 3).map(e => e.tagName + '.' + e.className)); assert.deepEqual(o, [], `${tag} ${n} přetéká`); if (OUT) await p.screenshot({ path: `${OUT}/${tag}-${n}.png`, fullPage: true }); };

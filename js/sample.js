@@ -72,3 +72,76 @@ Bitva u Stalingradu.
 Jak se jmenovala operace, při které parašutisté zaútočili na Heydricha?
 Anthropoid.
 `;
+export const SAMPLE_EN = `# Founders of sociology
+
+## Auguste Comte
+**Positivism** – knowledge should rest on observable facts and laws, not on faith or speculation.
+**Law of three stages** – society’s thinking passes through a theological, a metaphysical and a positive stage.
+
+## Émile Durkheim
+**Social fact** – a way of acting, thinking and feeling that is external to the individual and has coercive power over them.
+**Anomie** – a state in which social norms weaken or contradict each other and stop giving people support.
+How do mechanical and organic solidarity differ?
+Mechanical solidarity rests on people being alike and sharing a common consciousness. Organic solidarity rests on the division of labour and mutual dependence.
+
+### Why Durkheim studied suicide as a social phenomenon
+- At first sight it is a purely personal act.
+- Yet the rate differs between groups and stays fairly stable over time.
+- He explains the differences by the degree of integration and regulation in society.
+- He shows that even personal behaviour has social causes.
+
+# Capitalism and modern society
+
+## Karl Marx
+**Surplus value** – the difference between the value a worker creates and the value of their wage.
+**Class consciousness** – the moment when people in the same position recognise their shared interests and start acting on them.
+
+### Alienation of labour
+- From the product: it belongs to someone else.
+- From the activity itself: work is only a means of survival.
+- From human nature: people do not create freely.
+- From other people: relationships turn into competition and exchange.
+
+## Max Weber
+**Ideal type** – a deliberately exaggerated conceptual model that reality is compared with. It is neither a description nor a standard to follow.
+**Power** – the chance to carry out one’s own will even against resistance.
+Which three types of legitimate authority does Weber distinguish?
+Traditional, charismatic and legal (rational).
+
+According to Weber the modern world becomes rational and loses its magic. He calls it the ==disenchantment of the world==.
+
+### How Weber links the Protestant ethic with capitalism
+- Work is understood as a calling from God.
+- Success can be read as a sign of being chosen.
+- Asceticism discourages spending, so profit is invested again.
+- Weber does not claim that religion is the only cause of capitalism.
+`;
+export const SAMPLE2_EN = `# World War II
+
+## The start of the war
+When did Germany invade Poland?
+1 September 1939.
+
+**Munich Agreement** – a deal between Germany, Italy, Britain and France from September 1938 that forced Czechoslovakia to give up its border regions.
+**Molotov–Ribbentrop Pact** – a non-aggression treaty between Germany and the Soviet Union from August 1939 that secretly divided Eastern Europe.
+**Blitzkrieg** – a fast attack by concentrated tanks and aircraft meant to knock the enemy out before it can defend itself.
+
+## The course of the war
+Which battle stopped the German advance in the east in February 1943?
+The Battle of Stalingrad.
+
+**Operation Barbarossa** – the German attack on the Soviet Union launched on 22 June 1941.
+**D-Day** – the Allied landing in Normandy on 6 June 1944.
+
+### Why 1942 and early 1943 are seen as the turning point of the war
+- The Allies stopped Japan at Midway.
+- They won at El Alamein in North Africa.
+- The German 6th Army surrendered at Stalingrad.
+- From then on the Axis was mostly retreating.
+
+## Occupied Czech lands
+**Heydrichiáda** – the wave of terror that followed the 1942 assassination of Heydrich, the acting Reich Protector.
+**Lidice** – a village the Nazis destroyed on 10 June 1942 in revenge for the assassination.
+What was the name of the operation in which paratroopers attacked Heydrich?
+Anthropoid.
+`;

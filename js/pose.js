@@ -1,4 +1,5 @@
 // Pózy maskota do větších ploch. Logo v záhlaví kreslí blot.js, tady má ruce, nohy a rekvizity.
+import { tr, live } from './i18n.js';
 import { BODY } from './blot.js';
 const B = 'var(--blot)', L = 'var(--lens)', I = 'var(--ink)', P = 'var(--paper)', H = 'var(--hi)';
 const limb = (d, w = 15) => `<path d="${d}" fill="none" stroke="${B}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -47,21 +48,21 @@ export const pose = n => `<svg class="blot pose p-${n}" viewBox="${POSE[n][0]}" 
 // vykukuje zpoza horní hrany karty
 export const peek = m => `<svg class="blot peek k-${m}" viewBox="-6 10 238 124" aria-hidden="true"><svg x="-6" y="10" width="238" height="112" viewBox="-6 10 238 112">${body}${m === 'spi' ? rims + [80, 146].map(x => `<path d="M${x - 14} 98q14 13 28 0" fill="none" stroke="var(--pup)" stroke-width="7" stroke-linecap="round"/>`).join('') : m === 'rad' ? joy : m === 'panika' ? look(0, 0, 6) : look(-3, 4)}</svg><path d="M18 126V112M36 126V108M190 126V108M208 126V112" stroke="${B}" stroke-width="15" stroke-linecap="round"/></svg>`;
 // Postava, na kterou se dá ťuknout: poskočí a něco řekne.
-const SAY = {
-  jede: ['Zvýrazni jen to důležité.', 'Pět minut je víc než nula.', 'Nejdřív to nejbližší.'],
-  vyhlizi: ['Tak co to bude?', 'Ptám se první já.', 'Otázky mám rád. Odpovědi víc.'],
-  kalendar: ['Kroužkuju si to.', 'Od data počítám celý plán.', 'Nevíš přesně? Změníš to potom.'],
-  ji: ['Skripta? Dám si dvakrát.', 'Poznámky z přednášek jsou nejlepší.', 'Ještě něco k zakousnutí?'],
-  spi: ['Chrr… mitochondrie… chrr…', 'Ještě pět minut.', 'I spánek je učení. Vážně.'],
-  jasa: ['Dneska máš splněno!', 'Tohle si vystavím.', 'A teď jdi ven.'],
-  absolvent: ['Gratuluju, máš to za sebou!', 'Titul mi sluší, ne?', 'Střapec si nechám.'],
-  panika: ['Klid. KLID. Já jsem v klidu.', 'Čtvrté kafe. To nic není.', 'Bereme jen to důležité.'],
-  rozlity: ['Nanečisto se to počítá jako trénink.', 'Vyschnu a jdeme znovu.', 'Lepší tady než tam.'],
-  cte: ['Ššš, čtu.', 'Tohle bude v testu.', 'Moment, dočtu odstavec.'],
-  pise: ['Píšu si to.', 'Začínáme od konce: od zkoušky.', 'Kdy že to je?'],
-};
+const SAY = live(() => ({
+  jede: [tr('Zvýrazni jen to důležité.'), tr('Pět minut je víc než nula.'), tr('Nejdřív to nejbližší.')],
+  vyhlizi: [tr('Tak co to bude?'), tr('Ptám se první já.'), tr('Otázky mám rád. Odpovědi víc.')],
+  kalendar: [tr('Kroužkuju si to.'), tr('Od data počítám celý plán.'), tr('Nevíš přesně? Změníš to potom.')],
+  ji: [tr('Skripta? Dám si dvakrát.'), tr('Poznámky z přednášek jsou nejlepší.'), tr('Ještě něco k zakousnutí?')],
+  spi: [tr('Chrr… mitochondrie… chrr…'), tr('Ještě pět minut.'), tr('I spánek je učení. Vážně.')],
+  jasa: [tr('Dneska máš splněno!'), tr('Tohle si vystavím.'), tr('A teď jdi ven.')],
+  absolvent: [tr('Gratuluju, máš to za sebou!'), tr('Titul mi sluší, ne?'), tr('Střapec si nechám.')],
+  panika: [tr('Klid. KLID. Já jsem v klidu.'), tr('Čtvrté kafe. To nic není.'), tr('Bereme jen to důležité.')],
+  rozlity: [tr('Nanečisto se to počítá jako trénink.'), tr('Vyschnu a jdeme znovu.'), tr('Lepší tady než tam.')],
+  cte: [tr('Ššš, čtu.'), tr('Tohle bude v testu.'), tr('Moment, dočtu odstavec.')],
+  pise: [tr('Píšu si to.'), tr('Začínáme od konce: od zkoušky.'), tr('Kdy že to je?')],
+}));
 let nth = 0;
-export const buddy = n => `<button type="button" class="mas" data-a="hop" data-p="${n}" aria-label="Ťuknout na Kujona">${pose(n)}<span class="say" role="status"></span></button>`;
+export const buddy = n => `<button type="button" class="mas" data-a="hop" data-p="${n}" aria-label="${tr('Ťuknout na Kujona')}">${pose(n)}<span class="say" role="status"></span></button>`;
 export function hop(b) {
   const l = SAY[b.dataset.p], s = b.querySelector('.say'); s.textContent = l[nth++ % l.length]; s.classList.add('on'); clearTimeout(b.t); b.t = setTimeout(() => s.classList.remove('on'), 3200);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) b.querySelector('svg').animate([{ transform: 'none' }, { transform: 'scale(1.06,.9)', offset: .18 }, { transform: 'translateY(-26px) scale(.96,1.05)', offset: .5 }, { transform: 'scale(1.05,.93)', offset: .8 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
