@@ -5,11 +5,12 @@ import * as store from './store.js';
 import * as Run from './run.js';
 import * as Pics from './pics.js';
 import * as Say from './say.js';
+import * as Support from './support.js';
 import { parseTable } from './table.js';
 import { calendar } from './cal.js';
 import { blot } from './blot.js';
 import { buddy, hop, peek, pose } from './pose.js';
-import { NAME, VERSION, STATE, app, $, esc, fmt, pl, cards, KIND, save, render, toast, go, dialog, copy, find, icon } from './ui.js';
+import { NAME, app, $, esc, fmt, pl, cards, KIND, save, render, toast, go, dialog, copy, find, icon } from './ui.js';
 
 const main = $('#app'), WD = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'], MON = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 const T = () => C.today(), date = d => { const [, m, x] = d.split('-').map(Number); return `${x}. ${m}.`; };
@@ -264,7 +265,7 @@ app.render = () => {
   if (!app.S) return; const r = route(), id = document.activeElement?.id, pos = document.activeElement?.selectionStart;
   $('#top').innerHTML = `<div class="topbar">${r.v === 'uceni' ? Run.bar() : `<a class="logo" href="#zkousky" aria-label="${NAME}, dnes a zkoušky">${blot('kouka', false)}${NAME.toLowerCase()}</a><button class="icb menu" data-a="menu" aria-controls="index" aria-label="Obsah" title="Obsah" aria-expanded="${$('#top').classList.contains('open')}">${icon('menu')}${icon('x')}</button>`}</div>${r.v === 'uceni' ? '' : index(r)}`;
   main.innerHTML = r.v === 'uceni' ? Run.view() : r.v === 'novy' ? vNovy() : r.v === 'data' ? vData() : r.v === 'p' ? head(r.s, r.tab) + { prehled: vPrehled, plan: vPlan, uceni: vUceni, materialy: vMat, zkouska: vNast, karticky: vKarty, tahak: vTahak, psat: vPsat, kontrola: vKontrola, obrazky: vObr }[r.tab](r.s) : vHome();
-  $('#foot').innerHTML = `<div class="wrap"><span>Made by <a href="https://hrot.org">⭐ Hrot</a> and Claude</span><a href="https://buymeacoffee.com/hrot">♥ Podpoř mě</a><span>Verze ${VERSION} · ${STATE} · <a href="https://github.com/qrust44/kujon">GitHub</a></span></div>`;
+  $('#foot').innerHTML = Support.footer();
   document.body.classList.toggle('studying', r.v === 'uceni');
   const e = id && document.getElementById(id); if (e && e !== document.activeElement) { e.focus({ preventScroll: true }); try { if (pos != null) e.setSelectionRange(pos, pos); } catch { } }
   else if (r.v === 'uceni' && app.run.q?.[0]?.mode === 'psani' && app.run.ok === null) $('#mine')?.focus({ preventScroll: true });
@@ -278,7 +279,7 @@ function editCard(id) {
 const commit = () => { if (route().v !== 'novy') save(); render(); };
 const start = (type, mode, force) => b => { const s = b.dataset.id ? find(b.dataset.id) : cur(); if (type === 'den' && !force && !C.queue(s, T()).length && s.inbox.length) return go(`p-${s.id}-kontrola`); Run.begin(s, type === 'den' && !C.queue(s, T()).length && !force ? agenda(s).find(x => !x.done)?.k || 'den' : type, mode || b.dataset.m, force); };
 const act = {
-  ...Run.act, ...Pics.act, poslech: b => { start('poslech')(b); if (app.run?.type === 'poslech') Run.act.play(); }, ics,
+  ...Run.act, ...Pics.act, ...Support.act, poslech: b => { start('poslech')(b); if (app.run?.type === 'poslech') Run.act.play(); }, ics,
   kontrola: b => go(`p-${b.dataset.id || cur().id}-kontrola`),
   nog: () => { const g = cur().inbox.filter(c => c.g), all = g.every(c => c.no); g.forEach(c => { if (all) delete c.no; else c.no = 1; }); commit(); },
   accept: () => { const s = cur(), l = s.inbox.filter(c => !c.no).map(({ no, g, ...c }) => c); s.cards.push(...l); s.inbox = []; save(); go(`p-${s.id}-${l.length ? 'prehled' : 'materialy'}`); toast(l.length ? `${pl(l.length, 'kartička je', 'kartičky jsou', 'kartiček je')} v plánu.` : 'Zahozeno.'); },

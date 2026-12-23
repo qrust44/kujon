@@ -256,3 +256,6 @@ input[type=time]{min-height:48px;padding:10px 14px;border:2px solid var(--ink);b
 @media(max-width:520px){.items .keep{margin-left:-10px}}
 body:has(.foot) #toast{bottom:112px}
 @media(max-width:760px){.mode.thumb{grid-template-columns:minmax(0,1fr);grid-template-rows:none}}
+.made{gap:6px;font-weight:650;text-decoration:none}.made:hover{text-decoration:underline}.made img{margin-top:-3px}
+.supbtn{min-height:44px;padding:4px 18px;border:2px solid currentColor;border-radius:22px;background:none;font-weight:650}.supbtn:hover{background:#ffffff1f}
+.coin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-top:2px solid var(--line);padding-top:14px}.coin code{grid-column:1/3;font-size:13px;overflow-wrap:anywhere;max-height:4.6em;overflow:auto;color:var(--mut)}

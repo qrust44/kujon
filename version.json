@@ -1,1 +1,8 @@
-{"version":"0.7.1","state":"prep","updated":"2026-12-23"}
+{
+  "name": "Kujon",
+  "version": "1.0",
+  "state": "live",
+  "updated": "2026-12-24",
+  "url": "https://kujon.hrot.org/",
+  "code": "https://github.com/qrust44/kujon"
+}

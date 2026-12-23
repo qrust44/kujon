@@ -10,6 +10,7 @@ async function run(b, tag, w, h, scheme) {
   await p.goto(URL); await p.waitForSelector('#splash.go'); await p.waitForSelector('.exam'); await p.click('#splash'); await p.waitForSelector('#splash', { state: 'detached' }); assert.equal(await p.locator('.exam').count(), 2); await shot('zkousky');
   if (w < 1000) { await p.click('.menu'); await p.waitForSelector('.index .sub'); await shot('obsah'); await p.keyboard.press('Escape'); assert(!await p.isVisible('.index')); }
   await p.waitForTimeout(100); assert.equal(await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length), 0, 'v klidu se nic nehýbe');
+  assert.match(await p.textContent('#foot'), /^Made by\s+Hrot and Claude♥ Podpoř měVerze [\d.]+ · Kód na GitHubu$/); await p.click('[data-a=support]'); assert.deepEqual((await p.locator('.coin b').allTextContents()).slice(0, 2), ['Buy Me a Coffee', 'Liberapay']); await shot('podpora'); await p.click('dialog [data-a=close]');
   await p.click('.exam:has-text("sociologie")'); await p.waitForSelector('.todo'); await shot('prehled');
   for (const t of ['plan', 'uceni', 'materialy', 'zkouska']) { await tab(t); await shot(t); }
   // denní dávka

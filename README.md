@@ -1,6 +1,6 @@
 # Kujon – učení na zkoušky z vlastních poznámek
 
-Webová aplikace pro počítač i telefon. Zadáš předmět, datum zkoušky a body, nahraješ materiály a dostaneš denní plán, kartičky, testy a výpočet, kolik bodů ti chybí na známku. Bez účtu, bez serveru, bez měsíčních nákladů. Data zůstávají v prohlížeči (IndexedDB). Patří do rodiny [hrot.org](https://hrot.org). Stav: v přípravě.
+Webová aplikace pro počítač i telefon. Zadáš předmět, datum zkoušky a body, nahraješ materiály a dostaneš denní plán, kartičky, testy a výpočet, kolik bodů ti chybí na známku. Bez účtu, bez serveru, bez měsíčních nákladů. Data zůstávají v prohlížeči (IndexedDB). Patří do rodiny [hrot.org](https://hrot.org). Stav: vydáno, verze 1.0.
 
 ## Stavba
 - **Zkoušky:** přehled všech předmětů, dnešní čas a společná zátěž na 14 dní.
@@ -38,7 +38,7 @@ Písma: Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/f
 ## Vývoj
 Při každé změně zvýšit verzi ve `version.json`, `js/ui.js` a `sw.js`; hlídá to `python3 tools/check.py`.
 Čisté HTML, CSS a ES moduly, bez buildu. `python3 -m http.server 8123`, pak `node tools/test.mjs` a `node tools/e2e.cjs`.
-Jméno, verze a stav jsou nahoře v `js/ui.js`, verze i ve `version.json`.
+Jméno, verze a stav jsou nahoře v `js/ui.js`, verze a stav i ve `version.json` (čte ho hrot.org/projects.html). Patička je v `js/support.js`: vlevo autoři s pixelovou hvězdou Hrotu, uprostřed podpora, vpravo verze a kód. Prázdný `STATE` znamená vydáno a nic se nepíše, jinak je za verzí třeba „V přípravě“.
 
 ## Zatím chybí
 Návod „Přidat na plochu“ jako v Soustu, angličtina, synchronizace mezi zařízeními jinak než zálohou.
