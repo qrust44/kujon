@@ -106,6 +106,8 @@ export default {
   "Opakovaně použitelná nabídka pro Lightning peněženky.": "A reusable offer for Lightning wallets.",
   "Soukromé už v základu.": "Private by default.",
   "♥ Podpoř mě": "♥ Support me",
+  "Vytvořili": "Made by",
+  "a": "and",
   "Verze {0}{1} ·": "Version {0}{1} ·",
   "Kód na GitHubu": "Code on GitHub",
   "Podpoř mě": "Support me",
