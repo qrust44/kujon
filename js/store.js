@@ -1,6 +1,7 @@
 // Uložení v prohlížeči: IndexedDB, náhradně localStorage. Tady se taky čistí data ze zálohy a ze starší verze.
 import { tr, getLang, setLang, chosen } from './i18n.js';
 import * as C from './core.js';
+import { freeCover } from './props.js';
 import { SAMPLE, SAMPLE2, SAMPLE_EN, SAMPLE2_EN } from './sample.js';
 const KEY = 'kujon.v1';
 let db = null;
@@ -24,7 +25,7 @@ export function fix(s) {
   const level = C.LEVELS[s.level] ? s.level : 'vs', list = v => Array.isArray(v) ? v : [], mats = list(s.materials).map(m => ({ id: id(m.id), name: str(m.name, 120), text: str(m.text), day: day(m.day) || C.today(), kind: m.kind === 'sylabus' ? 'sylabus' : 'text', missing: num(m.missing, 0) }));
   const pics = list(s.pics).filter(p => /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(p?.src) && p.w > 0 && p.h > 0).map(p => ({ id: id(p.id), name: str(p.name, 90) || tr('Obrázek'), w: num(p.w, 1), h: num(p.h, 1), src: p.src }));
   return newSubject({
-    id: id(s.id), name: str(s.name, 80) || tr('Bez názvu'), level, exam: day(s.exam), start: day(s.start) || C.today(), sample: !!s.sample,
+    id: id(s.id), name: str(s.name, 80) || tr('Bez názvu'), level, c: [0, 1, 2, 3, 4].includes(s.c) ? s.c : null, exam: day(s.exam), start: day(s.start) || C.today(), sample: !!s.sample,
     formats: list(s.formats).filter(x => C.FORMATS[x]), methods: Array.isArray(s.methods) ? s.methods.filter(x => C.METHODS[x]) : C.presetMethods([]),
     mins: Math.min(600, Math.max(5, num(s.mins, 30))), off: list(s.off).filter(x => Number.isInteger(x) && x >= 0 && x < 7), skip1: !!s.skip1, ...(typeof s.cram === 'boolean' ? { cram: s.cram } : {}),
     parts: list(s.parts).length ? s.parts.map(p => ({ n: str(p.n, 60), max: Math.max(0, num(p.max, 0)), got: num(p.got, null), exam: !!p.exam })) : newSubject().parts,
@@ -35,16 +36,17 @@ export function fix(s) {
     hist: Object.fromEntries(Object.entries(s.hist || {}).filter(([d, v]) => day(d) && Number.isFinite(v))), did: Object.fromEntries(Object.entries(s.did || {}).filter(([d, v]) => day(d) && Array.isArray(v)).map(([d, v]) => [d, v.filter(x => ['den', 'spoj', 'test', 'ustni'].includes(x))])),
   });
 }
-export const clean = o => ({ v: 2, subjects: o.subjects.map(fix) });
+// Starší předměty obal nemají, dostanou první volný.
+export const clean = o => { const l = o.subjects.map(fix); for (const s of l) s.c ??= freeCover(l); return { v: 2, subjects: l }; };
 const mk = (text, topics) => C.weigh(C.parseNotes(text), text, topics).map(c => ({ ...c, id: C.uid() }));
 export function samples() {
   const t = C.today(), back = n => C.addDays(t, -n), m1 = C.uid(), m2 = C.uid(), en = getLang() === 'en', S1 = en ? SAMPLE_EN : SAMPLE, S2 = en ? SAMPLE2_EN : SAMPLE2;
-  const a = newSubject({ name: tr('Úvod do sociologie'), sample: true, start: back(9), exam: C.addDays(t, 16), formats: ['abcd', 'open'], methods: C.presetMethods(['abcd', 'open']), goal: 'B',
+  const a = newSubject({ name: tr('Úvod do sociologie'), c: 0, sample: true, start: back(9), exam: C.addDays(t, 16), formats: ['abcd', 'open'], methods: C.presetMethods(['abcd', 'open']), goal: 'B',
     parts: [{ n: tr('Závěrečný test'), max: 60, got: null, exam: true }, { n: tr('Esej'), max: 25, got: 19, exam: false }, { n: tr('Aktivita na semináři'), max: 15, got: null, exam: false }],
     materials: [{ id: m1, name: tr('Zakladatelé sociologie.md'), text: S1, day: back(9), kind: 'text', missing: 0 }], tests: [{ day: back(1), pct: .64, n: 10 }], best: 41,
     hist: Object.fromEntries([.07, .13, .2, .19, .27, .33, .38, .44, .5].map((v, i) => [back(9 - i), v])) });
   a.cards = mk(S1).map((c, i) => i < 8 ? C.rate({ ...c, m: m1 }, [3, 3, 2, 1, 3, 4, 2, 3][i], back(1 + i % 5)) : { ...c, m: m1 });
-  const b = newSubject({ name: tr('Dějepis: 2. světová válka'), sample: true, level: 'ss', scale: C.SCALES.ss, exam: C.addDays(t, 2), formats: ['abcd'], methods: C.presetMethods(['abcd']), mins: 45, goal: en ? 'A' : '1', parts: [{ n: tr('Písemka'), max: 30, got: null, exam: true }], materials: [{ id: m2, name: tr('Zápisky z hodin.md'), text: S2, day: t, kind: 'text', missing: 0 }] });
+  const b = newSubject({ name: tr('Dějepis: 2. světová válka'), c: 2, sample: true, level: 'ss', scale: C.SCALES.ss, exam: C.addDays(t, 2), formats: ['abcd'], methods: C.presetMethods(['abcd']), mins: 45, goal: en ? 'A' : '1', parts: [{ n: tr('Písemka'), max: 30, got: null, exam: true }], materials: [{ id: m2, name: tr('Zápisky z hodin.md'), text: S2, day: t, kind: 'text', missing: 0 }] });
   b.cards = mk(S2).map(c => ({ ...c, m: m2 }));
   return [a, b];
 }

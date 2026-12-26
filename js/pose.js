@@ -45,8 +45,6 @@ const POSE = {
   pise: ['-44 6 330 240', `${limb('M88 178v46h-16')}${limb('M138 178v46h16')}<path d="M182 206h84l14 30H166z" fill="${P}" stroke="${I}" stroke-width="5" stroke-linejoin="round"/>${ink('M196 218h28M190 227h20', 3.5)}${limb('M26 124Q-22 128-10 172')}${body}${look(9, 8)}${mouth('M103 146q10 7 21 0')}<g class="write"><g transform="translate(240 170) rotate(24)"><path d="M-9-62h18v90l-9 18-9-18z" fill="${H}" stroke="${I}" stroke-width="5" stroke-linejoin="round"/>${ink('M-9 28h18', 4)}</g>${limb('M198 126q44 0 42 40')}<path d="M232 160l16 14M229 170l15 12" stroke="${B}" stroke-width="10" stroke-linecap="round"/></g>`],
 };
 export const pose = n => `<svg class="blot pose p-${n}" viewBox="${POSE[n][0]}" aria-hidden="true">${POSE[n][1]}</svg>`;
-// vykukuje zpoza horní hrany karty
-export const peek = m => `<svg class="blot peek k-${m}" viewBox="-6 10 238 124" aria-hidden="true"><svg x="-6" y="10" width="238" height="112" viewBox="-6 10 238 112">${body}${m === 'spi' ? rims + [80, 146].map(x => `<path d="M${x - 14} 98q14 13 28 0" fill="none" stroke="var(--pup)" stroke-width="7" stroke-linecap="round"/>`).join('') : m === 'rad' ? joy : m === 'panika' ? look(0, 0, 6) : look(-3, 4)}</svg><path d="M18 126V112M36 126V108M190 126V108M208 126V112" stroke="${B}" stroke-width="15" stroke-linecap="round"/></svg>`;
 // Postava, na kterou se dá ťuknout: poskočí a něco řekne.
 const SAY = live(() => ({
   jede: [tr('Zvýrazni jen to důležité.'), tr('Pět minut je víc než nula.'), tr('Nejdřív to nejbližší.'), tr('Drž se, jedeme!'), tr('Kdo zvýrazní všechno, nezvýrazní nic.'), tr('Brzdy to nemá.'), tr('Začít je nejtěžší. Pak už to jede.'), tr('Telefon stranou. Teda… kromě mě.'), tr('Nejdřív těžké, dokud máš sílu.'), tr('Žlutá mi sluší, co?')],

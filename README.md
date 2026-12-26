@@ -17,17 +17,25 @@ Webová aplikace pro počítač i telefon. Zadáš předmět, datum zkoušky a b
 - **Kolik si vybavíš:** průměr odhadu FSRS, neprobraná kartička je 0. Je to odhad, ne předpověď známky.
 
 ## Identita
-Růžový piják, fialový inkoust, bílý sešit s okrajem a žlutý zvýrazňovač. Maskot a logo je kaňka v brýlích (`js/blot.js`).
-Růžová `#F7A9BC`, inkoust `#24104F`, bílá `#FFFFFF`, zvýrazňovač `#FFE94A`. Tmavý režim barvy prohodí.
-Písma: Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/font.py`) a Atkinson Hyperlegible Next (OFL).
+Školní potřeby na lavici: žlutý trhací blok, pravítko, sešity se štítkem, tužky, kartotéční lístky a čtverečkovaný papír. Každá věc má svou práci, nic není jen ozdoba. Maskot a logo je kaňka v brýlích (`js/blot.js`).
+Žlutá `#FFE53B` znamená teď a vybrané, fialová `#5B2BE0` tlačítka a sešity, růžová `#FF9DB8` zkoušku, inkoust je `#24104F`. Tmavý režim má tmavě fialovou lavici, blok, štítky a kartičky zůstávají světlé. Všechny barvy jsou nahoře v `app.css`.
+Písma: nadpisy Grandstander (OFL), text Atkinson Hyperlegible Next (OFL), Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/font.py`) už jen v logu.
 
-**Úvodní animace** (`js/intro.js`, styly na konci `app.css`, asi 3,9 s, jednou za spuštění): kápne inkoust, rozstříkne se v kaňku, spadnou jí brýle, rozhlédne se, dopadnou písmena „kujon“, podtrhne je zvýrazňovač a aplikace se otevře průletem skrz pravé sklo. Ťuknutím jde přeskočit, při omezení pohybu se jen krátce ukáže hotové logo. Znovu ji pustíš v Datech.
+**Úvodní animace** (`js/intro.js`, styly na konci `app.css`, asi 3,9 s, jednou za spuštění): kápne inkoust, rozstříkne se v kaňku, spadnou jí brýle, rozhlédne se, dopadnou písmena „kujon“, podtrhne je zvýrazňovač a aplikace se otevře průletem skrz pravé sklo. Ťuknutím jde přeskočit, při omezení pohybu se jen krátce ukáže hotové logo. Znovu ji pustíš v Nastavení.
 
-**Maskot v pózách** (`js/pose.js`, pohyb v `app.css`): v záhlaví zůstává jen logo (`js/blot.js`), jinde má Kujon ruce, nohy a rekvizity podle situace: `jede` na zvýrazňovači (domů, je co dělat), `vyhlizi` s otazníkem na knihách (prázdno, forma zkoušky), `kalendar` (kdy tě co čeká), `ji` papíry (chybí nebo se čtou materiály), `cte`, `pise`, `panika` (nalejvárna), `spi` (volno), `jasa` (hotovo), `absolvent` (po zkoušce, zvládnutý test), `rozlity` (nezvládnutý test). `buddy()` je postava, na kterou jde ťuknout, `peek()` vykukuje zpoza karty předmětu a výrazem říká, jak na tom předmět je. V klidu se nic nehýbe, postava ožije až pod myší (a poskočí po ťuknutí). Každá póza má deset hlášek (`SAY`), jdou náhodně a žádná se nevrátí, dokud nezazní všechny; kdo ťuká rychle za sebou, dočká se i reakce na to (`tuk`).
+**Maskot v pózách** (`js/pose.js`, pohyb v `app.css`): v záhlaví zůstává jen logo (`js/blot.js`), jinde má Kujon ruce, nohy a rekvizity podle situace: `jede` na zvýrazňovači (Učit se), `vyhlizi` s otazníkem na knihách (prázdno, forma zkoušky), `kalendar` (kdy tě co čeká), `ji` papíry (chybí nebo se čtou materiály), `cte`, `pise`, `panika` (nalejvárna), `spi` (volno), `jasa` (hotovo), `absolvent` (po zkoušce, zvládnutý test), `rozlity` (nezvládnutý test). `buddy()` je postava, na kterou jde ťuknout. V klidu se nic nehýbe, postava ožije až pod myší (a poskočí po ťuknutí). Každá póza má deset hlášek (`SAY`), jdou náhodně a žádná se nevrátí, dokud nezazní všechny; kdo ťuká rychle za sebou, dočká se i reakce na to (`tuk`).
 
-**Orientace:** stálý obsah (`index()` v `js/app.js`): Dnes a zkoušky, předměty podle data, Data. Každý předmět jde rozbalit na části s počty odkudkoli, bez otevírání: šipkou, na telefonu i klepnutím na název; na počítači název předmět otevře. Na počítači je obsah po straně, pod 1000 px pod tlačítkem a předmět má navíc záložky. Domovská stránka má tři oddělené pruhy (`.zone`, `.band`) s nadpisem přejetým zvýrazňovačem (`.hl`): co dnes (úkoly pohromadě podle předmětu), zkoušky (hlavička karty je celé datum a za kolik dní to je) a příštích 14 dní, kde jde každý den rozkliknout (`fortnight()`).
+**Orientace:** dole je pořád lišta s pěti záložkami jako rozlišovače v kartotéce (`nav()` v `js/props.js`), i při učení: rozdělané učení počká a na Dnes a Učit se k němu vede odkaz.
 
-**Pohodlí:** při učení je nahoře jedna lišta (zavřít, postup, vrátit) a na telefonu zůstávají tlačítka dole u palce. Po dokončení aplikace nabídne rovnou další věc na dnešek. Ikona bez textu je jen tam, kde je její význam zažitý (obsah, zavřít, vrátit, upravit, smazat, hvězdička), a vždy má popis pro čtečky.
+- **Dnes** (`#zkousky`): blok s úkoly na dnešek podle předmětu, kolik dní zbývá do každé zkoušky a pravítko (`ruler()`), kde den je centimetr, sloupec minuty a praporek zkouška.
+- **Předměty** (`#predmety`): sešity. Ze sešitu koukají záložky, takže do každé části předmětu vede jedno ťuknutí. Obal (`s.c`, vzory `.c0` až `.c4`) jde změnit v nastavení předmětu.
+- **Učit se** (`#penal`): každý způsob učení je tužka, zaškrtnutím se přidá do denního plánu.
+- **Kalendář** (`#kalendar`): měsíc přes všechny předměty, zkoušky zakroužkované, minuty jako tah zvýrazňovačem.
+- **Nastavení** (`#data`): jazyk, vzhled, záloha.
+
+Rozvrh pro pravítko i kalendář počítá `sched()` jednou, dokud se neuloží změna (`app.rev`).
+
+**Pohodlí:** při učení je nahoře jedna lišta (zavřít, postup, vrátit) a na telefonu zůstávají tlačítka dole u palce. Po dokončení aplikace nabídne rovnou další věc na dnešek. Ikona bez textu je jen tam, kde je její význam zažitý (zavřít, vrátit, upravit, smazat, hvězdička), a vždy má popis pro čtečky.
 
 **Data:** záloha se ukládá jako soubor (na telefonu přes sdílení), po dvou týdnech bez ní se připomene, obnovení se ptá, než něco přepíše. Prohlížeč se žádá o trvalé uložení. Vzhled jde přepnout ručně (`kujon.vzhled`). Když vyjde nová verze, stránka se sama jednou obnoví, ale nikdy při učení nebo vyplňování.
 

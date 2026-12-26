@@ -5,7 +5,7 @@
   window.kujonLook = v => {
     try { if (v) localStorage.setItem('kujon.vzhled', v); else v = localStorage.getItem('kujon.vzhled'); } catch { }
     if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; else if (!window.claude || v === 'auto') delete document.documentElement.dataset.theme;
-    const d = v === 'dark' || v !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches, m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = d ? '#24104F' : '#F7A9BC';
+    const d = v === 'dark' || v !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches, m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = d ? '#1A0B3D' : '#EFE8FF';
   };
   kujonLook();
   // Jazyk taky. Bez výběru rozhodne prohlížeč: čeština a slovenština dostanou češtinu, ostatní angličtinu.
