@@ -1,7 +1,7 @@
 // Společné: stav, texty, dialog, ukládání.
 import { tr, live, getLang } from './i18n.js';
 import * as store from './store.js';
-export const NAME = 'Kujon', VERSION = '2.0', STATE = '';
+export const NAME = 'Kujon', VERSION = '2.1', STATE = '';
 export const app = { S: null, rev: 0, run: null, wiz: null, proc: null, render: () => { } };
 export const $ = s => document.querySelector(s);
 export const render = () => app.render(), find = id => app.S.subjects.find(s => s.id === id);

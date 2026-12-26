@@ -18,8 +18,8 @@ Webová aplikace pro počítač i telefon. Zadáš předmět, datum zkoušky a b
 
 ## Identita
 Školní potřeby na lavici: žlutý trhací blok, pravítko, sešity se štítkem, tužky, kartotéční lístky a čtverečkovaný papír. Každá věc má svou práci, nic není jen ozdoba. Maskot a logo je kaňka v brýlích (`js/blot.js`).
-Žlutá `#FFE53B` znamená teď a vybrané, fialová `#5B2BE0` tlačítka a sešity, růžová `#FF9DB8` zkoušku, inkoust je `#24104F`. Tmavý režim má tmavě fialovou lavici, blok, štítky a kartičky zůstávají světlé. Všechny barvy jsou nahoře v `app.css`.
-Písma: nadpisy Grandstander (OFL), text Atkinson Hyperlegible Next (OFL), Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/font.py`) už jen v logu.
+Žlutá `#FFE53B` znamená teď a vybrané, fialová `#5B2BE0` tlačítka a sešity, růžová `#F7A3BB` zkoušku, inkoust je `#24104F`. Tmavý režim má tmavě fialovou lavici, blok, štítky a kartičky zůstávají světlé. Všechny barvy jsou nahoře v `app.css`.
+Písma: nadpisy Bricolage Grotesque (OFL), text Atkinson Hyperlegible Next (OFL), Kujon Display (Caprasimo s doplněnou češtinou, OFL, postup v `tools/font.py`) už jen v logu.
 
 **Úvodní animace** (`js/intro.js`, styly na konci `app.css`, asi 3,9 s, jednou za spuštění): kápne inkoust, rozstříkne se v kaňku, spadnou jí brýle, rozhlédne se, dopadnou písmena „kujon“, podtrhne je zvýrazňovač a aplikace se otevře průletem skrz pravé sklo. Ťuknutím jde přeskočit, při omezení pohybu se jen krátce ukáže hotové logo. Znovu ji pustíš v Nastavení.
 
