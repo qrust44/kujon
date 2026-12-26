@@ -237,7 +237,10 @@ const VAGUE = /^(to|tento|tato|toto|tyto|ten|ta|on|ona|ono|jeho|její|jejich|cí
 const DEF_EN = /^(?:(?:The|An?)\s+)?(\p{L}[\p{L}\p{N}'’-]*(?:\s+[\p{L}\p{N}().'’-]+){0,3}?)\s+((?:is|are|was|were)(?=\s+(?:an?|the|any|when|where|how|defined)\s)|means|refers to|denotes|describes)\s+(.{20,260})$/u;
 const VAGUE_EN = /^(it|this|that|these|those|he|she|they|we|you|i|there|here|his|her|its|their|our|my|your|main|first|second|third|last|next|other|another|one|some|most|many|all|both|each|every|aim|goal|purpose|result|example|reason|problem|question|answer|idea|fact|difference|point|following|important|only|what|which|who|how|why|when|where|if|because|since|although|while|after|before|in|on|at|by|for|from|with|to|of|as|and|but|or|so|also|however|therefore|thus|then|now|today)$/i;
 export const isCzech = t => (t.match(/[ěščřžůýďťň]/gi)?.length || 0) > t.length / 400;
+// Odrážky z PDF bývají znaky z písem Symbol a Wingdings (soukromá oblast Unicode).
+const BULLET = /^([^\S\n]*)[•▪●‣◦\uE000-\uF8FF]\s*/gm;
 export function parseProse(text) {
+  text = text.replace(BULLET, '$1- ');
   const out = [], en = !isCzech(text); let topic = '';
   for (const block of text.split(/\n\s*\n|\n(?=#)|\n(?=\s*[-*•]\s)/)) {
     const h = block.match(/^\s*#{1,6}\s+(.+)/); if (h) topic = clean(h[1]);
@@ -252,7 +255,7 @@ export function parseProse(text) {
 }
 
 export function parseNotes(text) {
-  text = text.replace(/\r/g, '').replace(/^(\s*)[•▪●‣◦]\s*/gm, '$1- ').replace(/^---\n[\s\S]*?\n---\n/, '');
+  text = text.replace(/\r/g, '').replace(BULLET, '$1- ').replace(/^---\n[\s\S]*?\n---\n/, '');
   const lines = text.split('\n');
   const tags = lines.map(l => l.match(TAG)).filter(Boolean).map(m => plain(m[1]));
   let cards; const tagged = tags.some(t => t === 'OTAZKA' || t === 'Q' || t === 'VYSVETLI');

@@ -54,6 +54,8 @@ const t = performance.now(); c.forecast({ exam: c.addDays(day, 60), methods: [],
   assert.match(x, /DTSTART:20270102T170000/); assert.match(x, /BYDAY=MO,TU,WE,TH,FR,SA;UNTIL=20270117T235959/); assert.match(x, /DTSTART:20270117T170000/, 'neděle těsně před zkouškou'); assert.match(x, /DTSTART;VALUE=DATE:20270118/); assert(x.replace(/\r\n /g, '').includes('Dějiny\\, práva\\;')); assert(x.split('\r\n').every(l => Buffer.byteLength(l) <= 75)); }
 // Obrázkové kartičky neprojdou balíčkem, špatné souřadnice neprojdou vůbec
 assert.equal(c.safeCard({ kind: 'pic', q: 'a', a: 'b', p: 'x', box: [0, 0, 2, 1] }), null); assert.equal(c.unpack(c.pack({ name: 'x', cards: [{ kind: 'pic', q: 'a', a: 'b', p: 'x', box: [0, 0, .2, .1] }, { kind: 'card', q: 'c', a: 'd' }] })).cards.length, 1);
+// Odrážky z PDF (písmo Symbol) se nesmí slepit s definicí.
+{ const l = c.parseNotes('# Strany\nStranický systém je soubor vztahů mezi politickými stranami v jednom státě.\n\uF0B7 Dvoustranický systém\n\uF0B7 Mnohostranický systém\n'); assert(!l.some(x => /\uF0B7/.test(x.q + x.a))); assert(!l.some(x => x.kind === 'term' && /Dvoustranický/.test(x.a))); }
 console.log('OK');
 // Angličtina: každý text z kódu má překlad se stejnými místy {0} a nic nepřebývá.
 {

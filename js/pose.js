@@ -49,22 +49,25 @@ export const pose = n => `<svg class="blot pose p-${n}" viewBox="${POSE[n][0]}" 
 export const peek = m => `<svg class="blot peek k-${m}" viewBox="-6 10 238 124" aria-hidden="true"><svg x="-6" y="10" width="238" height="112" viewBox="-6 10 238 112">${body}${m === 'spi' ? rims + [80, 146].map(x => `<path d="M${x - 14} 98q14 13 28 0" fill="none" stroke="var(--pup)" stroke-width="7" stroke-linecap="round"/>`).join('') : m === 'rad' ? joy : m === 'panika' ? look(0, 0, 6) : look(-3, 4)}</svg><path d="M18 126V112M36 126V108M190 126V108M208 126V112" stroke="${B}" stroke-width="15" stroke-linecap="round"/></svg>`;
 // Postava, na kterou se dá ťuknout: poskočí a něco řekne.
 const SAY = live(() => ({
-  jede: [tr('Zvýrazni jen to důležité.'), tr('Pět minut je víc než nula.'), tr('Nejdřív to nejbližší.')],
-  vyhlizi: [tr('Tak co to bude?'), tr('Ptám se první já.'), tr('Otázky mám rád. Odpovědi víc.')],
-  kalendar: [tr('Kroužkuju si to.'), tr('Od data počítám celý plán.'), tr('Nevíš přesně? Změníš to potom.')],
-  ji: [tr('Skripta? Dám si dvakrát.'), tr('Poznámky z přednášek jsou nejlepší.'), tr('Ještě něco k zakousnutí?')],
-  spi: [tr('Chrr… mitochondrie… chrr…'), tr('Ještě pět minut.'), tr('I spánek je učení. Vážně.')],
-  jasa: [tr('Dneska máš splněno!'), tr('Tohle si vystavím.'), tr('A teď jdi ven.')],
-  absolvent: [tr('Gratuluju, máš to za sebou!'), tr('Titul mi sluší, ne?'), tr('Střapec si nechám.')],
-  panika: [tr('Klid. KLID. Já jsem v klidu.'), tr('Čtvrté kafe. To nic není.'), tr('Bereme jen to důležité.')],
-  rozlity: [tr('Nanečisto se to počítá jako trénink.'), tr('Vyschnu a jdeme znovu.'), tr('Lepší tady než tam.')],
-  cte: [tr('Ššš, čtu.'), tr('Tohle bude v testu.'), tr('Moment, dočtu odstavec.')],
-  pise: [tr('Píšu si to.'), tr('Začínáme od konce: od zkoušky.'), tr('Kdy že to je?')],
+  jede: [tr('Zvýrazni jen to důležité.'), tr('Pět minut je víc než nula.'), tr('Nejdřív to nejbližší.'), tr('Drž se, jedeme!'), tr('Kdo zvýrazní všechno, nezvýrazní nic.'), tr('Brzdy to nemá.'), tr('Začít je nejtěžší. Pak už to jede.'), tr('Telefon stranou. Teda… kromě mě.'), tr('Nejdřív těžké, dokud máš sílu.'), tr('Žlutá mi sluší, co?')],
+  vyhlizi: [tr('Tak co to bude?'), tr('Ptám se první já.'), tr('Otázky mám rád. Odpovědi víc.'), tr('Odsud je vidět až na zkouškové.'), tr('Ty knížky jsem četl. Většinu. Obálky.'), tr('Zatím čisto. Nikde žádná zkouška.'), tr('Napiš mi, co tě čeká, a já to rozdělím.'), tr('Hlupák je ten, kdo se nezeptá.'), tr('Výhled dobrý, nohy bolí.'), tr('Hledám otázku, na kterou neznám odpověď.')],
+  kalendar: [tr('Kroužkuju si to.'), tr('Od data počítám celý plán.'), tr('Nevíš přesně? Změníš to potom.'), tr('Datum je napůl plán.'), tr('Čím dřív to vím, tím míň toho bude denně.'), tr('Zítra je oblíbený den. Dnešek je lepší.'), tr('I volno patří do kalendáře.'), tr('Ukradl jsem kalendář. Dostal jsem dvanáct měsíců.'), tr('Pondělí jsem nevymyslel já.'), tr('Tenhle den si zapamatuju.')],
+  ji: [tr('Skripta? Dám si dvakrát.'), tr('Poznámky z přednášek jsou nejlepší.'), tr('Ještě něco k zakousnutí?'), tr('Mňam, poznámky pod čarou.'), tr('PDF křupe nejvíc.'), tr('Hlad po vzdělání. Doslova.'), tr('Prezentace jsou samé bubliny. Radši text.'), tr('Chutná to po druhém ročníku.'), tr('Nemluvím s plnou pusou. Teda…'), tr('Čím lepší suroviny, tím lepší kartičky.')],
+  spi: [tr('Chrr… mitochondrie… chrr…'), tr('Ještě pět minut.'), tr('I spánek je učení. Vážně.'), tr('Ve spánku se paměť uklízí.'), tr('Pšt. Ukládám.'), tr('Zdálo se mi o áčku.'), tr('I tvoje hlava si zaslouží volno.'), tr('Budík? Neznám.'), tr('Chrr… 1918… chrr…'), tr('Vzbuď mě u závěrečného opakování.')],
+  jasa: [tr('Dneska máš splněno!'), tr('Tohle si vystavím.'), tr('A teď jdi ven.'), tr('Takhle to jde!'), tr('Kdyby byly body za radost, máš plný počet.'), tr('Hotovo! Kdo je tu kujon?'), tr('Plácneme si? Mám ruku od inkoustu.'), tr('Zítřejší ty ti děkuje.'), tr('Zavři to a dej si něco dobrého.'), tr('Ještě tři takové dny a jsem zbytečný.')],
+  absolvent: [tr('Gratuluju, máš to za sebou!'), tr('Titul mi sluší, ne?'), tr('Střapec si nechám.'), tr('Říkal jsem to od začátku.'), tr('Odteď mi prosím vykej.'), tr('Kam s tou čepicí? Nechám si ji i na spaní.'), tr('A té třetí otázky se nebylo třeba bát.'), tr('Teď to nezapomeň. Aspoň do pátku.'), tr('Dojalo mě to. To je inkoust, ne slzy.'), tr('Další, prosím!')],
+  panika: [tr('Klid. KLID. Já jsem v klidu.'), tr('Čtvrté kafe. To nic není.'), tr('Bereme jen to důležité.'), tr('Nádech. Výdech. Další kartička.'), tr('Neučíme se všechno. Učíme se body.'), tr('Kdo potřebuje spánek? Ty. Fakt, jdi pak spát.'), tr('Lepší polovina pořádně než všechno napůl.'), tr('Hodiny tikají moc nahlas.'), tr('Proč jsme nezačali dřív? Nic. Jedeme.'), tr('Vidím dvojitě. To je víc bodů!')],
+  rozlity: [tr('Nanečisto se to počítá jako trénink.'), tr('Vyschnu a jdeme znovu.'), tr('Lepší tady než tam.'), tr('Chyba je kartička, kterou příště víš.'), tr('Jen jsem se trochu rozlil.'), tr('Teď aspoň víme, co se učit.'), tr('Má někdo hadr?'), tr('I inkoust občas ukápne.'), tr('Mrkni na chyby, dokud jsou čerstvé.'), tr('Tohle nikomu neřekneme.')],
+  cte: [tr('Ššš, čtu.'), tr('Tohle bude v testu.'), tr('Moment, dočtu odstavec.'), tr('Zavři knížku a řekni to nahlas. To zabírá.'), tr('Číst to počtvrté nepomůže. Zkus se vyzkoušet.'), tr('Kdo zase ohnul roh stránky?'), tr('Napínavé. Vrah je nadhodnota.'), tr('Bez brýlí jsem jen kaňka.'), tr('Vysvětli to babičce. Když to pochopí, umíš to.'), tr('Tady někdo podtrhal úplně všechno.')],
+  pise: [tr('Píšu si to.'), tr('Začínáme od konce: od zkoušky.'), tr('Kdy že to je?'), tr('Napsané rukou drží líp.'), tr('Škrtám. Taky styl.'), tr('Pomalu, nestíhám.'), tr('Kolik bodů? Tolik? Dobře.'), tr('Došel mi inkoust. Moment, jsem inkoust.'), tr('Tohle po sobě nepřečtu.'), tr('Body z aktivity se taky počítají.')],
+  tuk: [tr('Hele, to lechtá!'), tr('Ještě jednou a udělám skvrnu.'), tr('Klikáš na mě, nebo se učíš?'), tr('Dobře, dobře, jsem vzhůru.'), tr('Prokrastinace zaznamenána.'), tr('Za ťukání body nejsou. Ptal jsem se.'), tr('Jsem maskot, ne tlačítko. No dobře, jsem tlačítko.'), tr('Tohle v sylabu není.')],
 }));
-let nth = 0;
+// Hlášky jdou v náhodném pořadí a žádná se nevrátí, dokud nezazní všechny. Kdo ťuká rychle za sebou, dočká se i reakce na ťukání.
+const bag = {}; let taps = 0, lastTap = 0;
+const line = k => { const n = SAY[k].length, b = bag[k] ||= { left: [], last: -1 }; if (!b.left.length) b.left = Array.from({ length: n }, (_, i) => i).filter(i => i !== b.last); return SAY[k][b.last = b.left.splice(Math.floor(Math.random() * b.left.length), 1)[0]]; };
 export const buddy = n => `<button type="button" class="mas" data-a="hop" data-p="${n}" aria-label="${tr('Ťuknout na Kujona')}">${pose(n)}<span class="say" role="status"></span></button>`;
 export function hop(b) {
-  const l = SAY[b.dataset.p], s = b.querySelector('.say'); s.textContent = l[nth++ % l.length]; s.classList.add('on'); clearTimeout(b.t); b.t = setTimeout(() => s.classList.remove('on'), 3200);
+  const s = b.querySelector('.say'), now = Date.now(); taps = now - lastTap < 2500 ? taps + 1 : 1; lastTap = now; s.textContent = line(taps > 3 && taps % 2 ? 'tuk' : b.dataset.p); s.classList.add('on'); clearTimeout(b.t); b.t = setTimeout(() => s.classList.remove('on'), 3200);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) b.querySelector('svg').animate([{ transform: 'none' }, { transform: 'scale(1.06,.9)', offset: .18 }, { transform: 'translateY(-26px) scale(.96,1.05)', offset: .5 }, { transform: 'scale(1.05,.93)', offset: .8 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
 }
 // Oči sledují kurzor, jen když je přímo na postavě.

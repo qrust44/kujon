@@ -6,11 +6,24 @@ async function run(b, tag, w, h, scheme) {
   await p.addInitScript(() => { window.said = []; speechSynthesis.speak = u => { said.push(u.text); setTimeout(() => u.onend?.({}), 5); }; });
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const shot = async n => { await p.evaluate(() => document.fonts.ready); const o = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('svg')).slice(0, 3).map(e => e.tagName + '.' + e.className)); assert.deepEqual(o, [], `${tag} ${n} přetéká`); if (OUT) await p.screenshot({ path: `${OUT}/${tag}-${n}.png`, fullPage: true }); };
-  const tab = async t => { await p.click(`${w >= 1000 ? '.sect' : '.tabs'} a[href$="-${t}"]`); await p.waitForFunction(t => location.hash.endsWith(t), t); };
+  const tab = async t => { await p.click(`${w >= 1000 ? '.sect:not([hidden])' : '.tabs'} a[href$="-${t}"]`); await p.waitForFunction(t => location.hash.endsWith(t), t); };
   await p.goto(URL); await p.waitForSelector('#splash.go'); await p.waitForSelector('.exam'); await p.click('#splash'); await p.waitForSelector('#splash', { state: 'detached' }); assert.equal(await p.locator('.exam').count(), 2); await shot('zkousky');
   if (w < 1000) { await p.click('.menu'); await p.waitForSelector('.index .sub'); await shot('obsah'); await p.keyboard.press('Escape'); assert(!await p.isVisible('.index')); }
   await p.waitForTimeout(100); assert.equal(await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length), 0, 'v klidu se nic nehýbe');
-  assert.match(await p.textContent('#foot'), /^Made by\s+Hrot and Claude♥ Podpoř měVerze [\d.]+ · Kód na GitHubu$/); await p.click('[data-a=support]'); assert.deepEqual((await p.locator('.coin b').allTextContents()).slice(0, 2), ['Buy Me a Coffee', 'Liberapay']); await shot('podpora'); await p.click('dialog [data-a=close]');
+  assert.match(await p.textContent('#foot'), /^Vytvořili\s+Hrot a Claude♥ Podpoř měVerze [\d.]+ · Kód na GitHubu$/); await p.click('[data-a=support]'); assert.deepEqual((await p.locator('.coin b').allTextContents()).slice(0, 2), ['Buy Me a Coffee', 'Liberapay']); await shot('podpora'); await p.click('dialog [data-a=close]');
+  // obsah: předmět jde rozbalit z úvodu, bez otevírání
+  if (w < 1000) await p.click('.menu'); const home = p.url(), sub = p.locator('.index li:has-text("sociologie")'); assert(!await sub.locator('.sect').isVisible());
+  await sub.locator(w < 1000 ? '.sub a' : '.chev').click(); assert(await sub.locator('.sect').isVisible()); assert.equal(p.url(), home); assert.equal(await sub.locator('.chev').getAttribute('aria-expanded'), 'true'); await shot('rozbaleno');
+  await sub.locator('.chev').click(); assert(!await sub.locator('.sect').isVisible()); await sub.locator('.chev').click(); await sub.locator('.sect a[href$=-plan]').click(); await p.waitForSelector('.days'); if (w < 1000) assert(!await p.isVisible('.index'));
+  await p.locator('.plan div').nth(3).click(); await p.waitForSelector('.days li.hit'); await shot('plan-den'); await p.click('.logo');
+  // 14 dní: dnešek sedí s nadpisem a každý den jde rozkliknout
+  const min = x => +x.match(/(\d+)\s*min/)[1]; assert.equal(min(await p.textContent('.daybox .between b')), min(await p.textContent('h1'))); assert.equal(await p.locator('.cal button').count(), 14);
+  for (let i = 0; i < 14; i++) { const d = p.locator('.cal button').nth(i), n = await d.locator('.dn').textContent(); await d.click(); assert.equal(await d.getAttribute('aria-pressed'), 'true'); assert(await d.evaluate(e => e === document.activeElement), 'fokus zůstane na dni'); assert.match(await p.textContent('.daybox h3'), new RegExp('\\b' + n + '\\. ')); assert((await p.locator('.daybox a, .daybox p').count()) > 0); }
+  await p.click('.cal .ex'); assert.match(await p.textContent('.dex'), /Písemka: Dějepis/); await shot('den');
+  // maskot: deset hlášek po sobě bez opakování
+  const lines = []; for (let i = 0; i < 12; i++) { await p.click('.hero .mas'); lines.push(await p.textContent('.hero .say')); } assert(new Set(lines).size >= 11, 'hlášky se opakují'); await p.waitForTimeout(100);
+  // téma s mezerou otevře svoje kartičky
+  await p.click('.exam:has-text("sociologie")'); await p.click('.topics button >> nth=0'); await p.waitForSelector('#rows li'); assert((await p.inputValue('#find')).length > 0); await p.click('.logo');
   await p.click('.exam:has-text("sociologie")'); await p.waitForSelector('.todo'); await shot('prehled');
   for (const t of ['plan', 'uceni', 'materialy', 'zkouska']) { await tab(t); await shot(t); }
   // denní dávka

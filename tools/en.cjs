@@ -16,7 +16,7 @@ async function run(b, tag, w, h, scheme) {
   };
   await p.goto(URL); await p.waitForSelector('.exam'); assert.equal(await p.getAttribute('html', 'lang'), 'en'); await shot('home');
   assert.match(await p.textContent('#foot'), /^Made by\s+Hrot and Claude♥ Support meVersion [\d.]+ · Code on GitHub$/); await p.click('[data-a=support]'); await shot('support'); await p.click('dialog [data-a=close]');
-  const id = (await p.getAttribute('.exam >> nth=1', 'href')).split('-')[1], id2 = (await p.getAttribute('.exam >> nth=0', 'href')).split('-')[1], to = async x => { await p.goto(URL + '#' + x); await p.waitForTimeout(60); };
+  const id = (await p.getAttribute('.exam h3 a >> nth=1', 'href')).split('-')[1], id2 = (await p.getAttribute('.exam h3 a >> nth=0', 'href')).split('-')[1], to = async x => { await p.goto(URL + '#' + x); await p.waitForTimeout(60); };
   for (const s of [id, id2]) for (const t of ['prehled', 'plan', 'uceni', 'karticky', 'obrazky', 'tahak', 'materialy', 'psat', 'zkouska', 'kontrola']) { await to(`p-${s}-${t}`); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); await shot(t + (s === id ? '' : '2')); }
   for (const m of ['karty', 'abcd', 'psani', 'pravda', 'slovy', 'spoj', 'ustni', 'test']) {
     await to(`p-${id}-uceni`); await p.click(`[data-m=${m}]`); await p.waitForSelector('.study'); await shot('m-' + m);
