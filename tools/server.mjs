@@ -1,0 +1,18 @@
+// Zkouška serveru bez Cloudflare: Worker běží proti SQLite v paměti. node tools/server.mjs
+import assert from 'assert'; import fs from 'fs'; import { DatabaseSync } from 'node:sqlite';
+import worker, { clean } from '../server/worker.js';
+const db = new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('../server/schema.sql', import.meta.url), 'utf8'));
+const st = (sql, a = []) => ({ bind: (...x) => st(sql, x), first: async () => db.prepare(sql).get(...a) || null, run: async () => db.prepare(sql).run(...a), all: async () => ({ results: db.prepare(sql).all(...a) }) });
+const env = { SALT: 'x', DB: { prepare: s => st(s), batch: async l => { for (const q of l) await q.run(); } } };
+const post = async (path, body, { ip = '1.1.1.1', origin = 'https://kujon.hrot.org', method = 'POST' } = {}) => { const r = await worker.fetch(new Request('https://x' + path, { method, headers: { Origin: origin, 'CF-Connecting-IP': ip }, body: method === 'POST' ? typeof body === 'string' ? body : JSON.stringify(body) : undefined }), env); return { s: r.status, b: r.status === 204 ? null : await r.json(), h: r.headers }; };
+const text = 'Paměť je schopnost organismu přijímat, uchovávat a vybavovat informace.', n = () => db.prepare('SELECT COUNT(*) c FROM notes').get().c;
+assert.equal((await post('/v1/notes', { text }, { origin: 'https://evil.example' })).s, 403); assert.equal((await post('/v1/notes', null, { method: 'GET' })).s, 405); assert.equal((await post('/v1/notes', '{')).s, 400); assert.equal((await post('/v1/notes', '[]')).s, 400); assert.equal((await post('/v1/nic', {})).s, 404); assert.equal((await post('/v1/notes', { text: 'x' })).s, 400); assert.equal((await post('/v1/notes', { text: 'a'.repeat(1.4e6) })).s, 413);
+const a = (await post('/v1/notes', { text, lang: 'cs', level: 'vs', subject: 'Psychologie', kind: 'pdf', v: '3.0' })).b; assert.match(a.id, /^[0-9a-f]{24}$/); assert.equal(n(), 1);
+assert(!JSON.stringify(db.prepare('SELECT * FROM notes').all()).includes(a.key), 'klíč se neukládá'); assert(!JSON.stringify(db.prepare('SELECT * FROM rate').all()).includes('1.1.1.1'), 'IP se neukládá');
+const f = { score: 4, tags: ['miss', 'zlo'], comment: "Chyběla'); DROP TABLE notes;--", stats: { b: [3, 1], zlo: [1, 1], c: 'x' }, lang: 'cs', dropped: ['Q1'] };
+assert.equal((await post('/v1/feedback', { ...f, score: 9 })).s, 400); assert.equal((await post('/v1/feedback', { ...f, note: a })).s, 200); assert.equal((await post('/v1/feedback', f)).s, 200); assert.equal((await post('/v1/feedback', { ...f, note: { id: a.id, key: 'f'.repeat(48) } })).s, 200);
+const F = db.prepare('SELECT * FROM feedback ORDER BY rowid').all(); assert.equal(F[0].note, a.id); assert.equal(F[0].tags, 'miss'); assert.equal(F[0].stats, '{"b":[3,1]}'); assert.equal(F[0].dropped, '["Q1"]'); assert.equal(F[1].dropped, null, 'bez zápisků se neukládá ani text kartiček'); assert.equal(F[2].note, null, 'cizí klíč neplatí');
+await post('/v1/notes/del', { id: a.id, key: '0'.repeat(48) }); assert.equal(n(), 1, 'cizí klíč nesmaže'); await post('/v1/notes/del', a); assert.equal(n(), 0); assert.equal(db.prepare('SELECT COUNT(*) c FROM feedback WHERE note IS NOT NULL OR dropped IS NOT NULL').get().c, 0);
+let last; for (let i = 0; i < 45; i++) last = await post('/v1/notes', { text }, { ip: '2.2.2.2' }); assert.equal(last.s, 429); assert.equal(n(), 40); assert.equal((await post('/v1/notes', { text }, { ip: '3.3.3.3' })).s, 200);
+assert.equal((await post('/v1/notes', null, { method: 'OPTIONS' })).s, 204); await clean(env, Date.now() + 366 * 864e5); assert.equal(n(), 0); assert.equal(db.prepare('SELECT COUNT(*) c FROM rate').get().c, 0);
+console.log('OK server');

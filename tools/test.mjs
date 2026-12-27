@@ -3,11 +3,18 @@ globalThis.FSRS = createRequire(import.meta.url)('../vendor/ts-fsrs.umd.js');
 const c = await import('../js/core.js'); const { SAMPLE } = await import('../js/sample.js');
 const cards = c.parseNotes(SAMPLE).map(x => ({ ...x, id: c.uid() }));
 console.log(cards.map(x => `${x.kind} | ${x.topic} | ${x.q}`).join('\n'));
-assert.equal(cards.length, 14);
+assert.equal(cards.length, 19);
 const ai = c.parseNotes('TÉMA: X\n**OTÁZKA:** Co?\n**ODPOVĚĎ:** To.\nVYSVĚTLI: Proč?\nBODY:\n- a\n- b\n---\n');
 assert.equal(ai.length, 2); assert.equal(c.points(ai[1].a).length, 2); assert.equal(ai[0].q, 'Co?'); assert.equal(ai[0].a, 'To.');
 assert.equal(c.parseNotes('pes :: zvíře, které štěká').length, 1);
-assert.equal(c.unpack(c.pack({ name: 'A', cards })).cards.length, 14); assert.equal(c.unpack('ahoj'), null);
+assert.equal(c.unpack(c.pack({ name: 'A', cards })).cards.length, 19); assert.equal(c.unpack('ahoj'), null);
+// Co slibuje „Podle čeho poznám, co je důležité“, to musí platit.
+const top = t => c.parseNotes(t).filter(x => x.w === 3).map(x => x.q + ' ' + x.a).join('\n');
+for (const t of ['‼ Zkouška je ústní a trvá dvacet minut.', '**Celá tahle věta je tučná a platí vždycky.**', 'Důležité: Voda vře při sto stupních.', 'Pozor: Voda vře při sto stupních.', 'Zapamatuj si: Voda vře při sto stupních.', 'Voda vře při sto stupních!!', 'Tohle bude v testu: voda vře při sto stupních.', 'Important: Water boils at one hundred degrees.', 'This will be on the exam: water boils at one hundred degrees.']) assert(top('# Voda\n\nÚvodní věta o vodě.\n\n' + t), 'důležité: ' + t);
+for (const t of ['Osmóza – průchod vody membránou', 'Osmóza: průchod vody membránou', 'osmóza = průchod vody membránou', 'Průchod vody membránou se jmenuje **osmóza**.', 'Věta s ==důležitým slovem== uvnitř.', 'Co je osmóza?\nPrůchod vody membránou.', '| Pojem | Význam |\n| --- | --- |\n| Osmóza | průchod vody membránou |', 'Paměť je schopnost uchovávat informace.', 'Samostatné Československo vzniklo v roce 1918 po rozpadu Rakouska-Uherska.', 'Dlouhodobá paměť se dělí na tyto typy:\n- sémantická\n- epizodická\n- procedurální']) assert(c.parseNotes(t).length, 'kartička: ' + t);
+assert(!c.parseNotes('# Literatura\n\nNovák, J. (2010). Biologie – úvod. Praha.').length, 'literatura se neučí');
+// Učení z toho, co člověk vyhazuje: odhad, který většinou nesedí, přijde odškrtnutý. Vyznačené věci nikdy.
+{ const S = {}, mk = no => ({ r: 'd', g: 1, ...(no ? { no: 1 } : {}) }); assert.deepEqual(c.tally(S, [...Array(3).fill(mk(0)), ...Array(17).fill(mk(1))]), { d: [3, 17] }); const n = [{ r: 'd', g: 1 }, { r: 'b' }, { r: 'y', g: 1 }]; c.learned(S, n); assert.deepEqual(n.map(x => x.no), [2, undefined, undefined]); c.tally(S, n); assert.deepEqual(S.learn.d, [3, 17], 'předem odškrtnuté se nepočítá'); }
 const day = '2026-12-23'; let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const many = n => Array.from({ length: n }, (_, i) => ({ id: c.uid(), kind: 'card', q: 'q', a: 'a' + i, w: 1 + i % 3 }));
 // Simulace: vše se probere i zopakuje na konci, i s volnými dny.
@@ -71,13 +78,13 @@ console.log('OK');
   for (const k of used) { assert(k in EN, 'chybí překlad: ' + k); assert.equal(holes(EN[k]), holes(k), k); }
   for (const k in EN) assert(used.has(k), 'překlad navíc: ' + k);
   I.setLang('en'); assert.equal(c.METHODS.karty[0], 'Cards'); assert.equal(c.SCALES.ss[0][0], 'A');
-  const [a, b] = store.samples(); assert.equal(a.cards.length, 14); assert.equal(b.cards.length, 11); assert(!store.touched(a) && !store.touched(b)); assert(!/[ěščřžů]/.test(JSON.stringify([a.name, a.parts, b.name])));
+  const [a, b] = store.samples(); assert.equal(a.cards.length, 19); assert.equal(b.cards.length, 11); assert(!store.touched(a) && !store.touched(b)); assert(!/[ěščřžů]/.test(JSON.stringify([a.name, a.parts, b.name])));
   const own = c.parseNotes(c.prompt('X', '')); assert.deepEqual(own.map(x => [x.kind, x.w]), [['card', 2], ['open', 3]], 'formát z anglického promptu jde načíst'); assert.equal(own[0].wrong.length, 3); assert.equal(c.points(own[1].a).length, 2);
   const pr = c.parseNotes('# Cells\nMitosis is the process by which a cell divides into two identical daughter cells. The main reason is that the body needs to grow over time. The Berlin Wall fell in 1989 after weeks of protests across the country. A ribosome is a small structure that builds proteins from amino acids. This is a sentence that should not be used as a term.');
   assert.deepEqual(pr.filter(x => x.g).map(x => x.q), ['Mitosis', 'The Berlin Wall fell in […] after weeks of protests across the country.', 'Ribosome']);
   const y = c.parseSyllabus('Course: Modern History\nFinal exam: January 12, 2027, 60 points, multiple choice\nEssay 25 points\nParticipation 15 points\nA: 90-100\nB: 80-89\nC: 70-79\nWeek 1: The French Revolution\nWeek 2: Napoleon');
   assert.equal(y.name, 'Modern History'); assert.equal(y.exam, '2027-01-12'); assert.deepEqual(y.parts.map(p => [p.n, p.max, p.exam]), [['Exam', 60, true], ['Essay', 25, false], ['Participation', 15, false]]); assert.equal(y.scale.length, 3); assert.deepEqual(y.formats, ['abcd']); assert.deepEqual(y.topics, ['The French Revolution', 'Napoleon']);
   assert.equal(c.parseSyllabus('Exam on 3rd March 2027').exam, '2027-03-03'); assert(c.same('munich agreement', 'The Munich Agreement'));
-  I.setLang('cs'); assert.equal(c.METHODS.karty[0], 'Kartičky'); assert.equal(c.SCALES.ss[0][0], '1'); assert.equal(store.samples()[0].cards.length, 14);
+  I.setLang('cs'); assert.equal(c.METHODS.karty[0], 'Kartičky'); assert.equal(c.SCALES.ss[0][0], '1'); assert.equal(store.samples()[0].cards.length, 19);
   console.log('angličtina:', used.size, 'textů');
 }

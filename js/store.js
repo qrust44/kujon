@@ -22,7 +22,7 @@ const str = (v, n = 1e6) => typeof v === 'string' ? v.slice(0, n) : '', id = v =
 const day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : null, num = (v, d) => v === null || v === '' || v === undefined || !Number.isFinite(+v) ? d : +v;
 export const newSubject = (o = {}) => ({ id: C.uid(), name: '', level: 'vs', exam: null, start: C.today(), formats: [], methods: C.presetMethods([]), mins: 30, off: [], parts: [{ n: tr('Zkouška'), max: 100, got: null, exam: true }], scale: C.SCALES.vs, examMin: 0, goal: '', topics: [], materials: [], cards: [], inbox: [], pics: [], tests: [], hist: {}, did: {}, ...o });
 export function fix(s) {
-  const level = C.LEVELS[s.level] ? s.level : 'vs', list = v => Array.isArray(v) ? v : [], mats = list(s.materials).map(m => ({ id: id(m.id), name: str(m.name, 120), text: str(m.text), day: day(m.day) || C.today(), kind: m.kind === 'sylabus' ? 'sylabus' : 'text', missing: num(m.missing, 0) }));
+  const level = C.LEVELS[s.level] ? s.level : 'vs', list = v => Array.isArray(v) ? v : [], mats = list(s.materials).map(m => ({ id: id(m.id), name: str(m.name, 120), text: str(m.text), day: day(m.day) || C.today(), kind: m.kind === 'sylabus' ? 'sylabus' : 'text', missing: num(m.missing, 0), ...(/^[0-9a-f]{24}$/.test(m.sent?.id) && /^[0-9a-f]{48}$/.test(m.sent?.key) ? { sent: { id: m.sent.id, key: m.sent.key } } : {}) }));
   const pics = list(s.pics).filter(p => /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(p?.src) && p.w > 0 && p.h > 0).map(p => ({ id: id(p.id), name: str(p.name, 90) || tr('Obrázek'), w: num(p.w, 1), h: num(p.h, 1), src: p.src }));
   return newSubject({
     id: id(s.id), name: str(s.name, 80) || tr('Bez názvu'), level, c: [0, 1, 2, 3, 4].includes(s.c) ? s.c : null, exam: day(s.exam), start: day(s.start) || C.today(), sample: !!s.sample,
@@ -31,13 +31,13 @@ export function fix(s) {
     parts: list(s.parts).length ? s.parts.map(p => ({ n: str(p.n, 60), max: Math.max(0, num(p.max, 0)), got: num(p.got, null), exam: !!p.exam })) : newSubject().parts,
     scale: list(s.scale).length ? s.scale.map(([g, m]) => [str(String(g), 3), num(m, 0)]) : C.SCALES[level], examMin: num(s.examMin, 0), goal: str(s.goal, 3), topics: list(s.topics).map(t => str(t, 90)), materials: mats,
     cards: list(s.cards).map(c => { const k = C.safeCard(c); if (!k || (k.kind === 'pic' && !pics.some(p => p.id === k.p))) return null; const o = { ...k, id: id(c.id) }; if (mats.some(m => m.id === c.m)) o.m = c.m; if (c.fs && typeof c.fs === 'object' && day(c.last) && day(c.nd)) Object.assign(o, { fs: c.fs, first: day(c.first) || c.last, last: c.last, nd: c.nd, lr: num(c.lr, 3) }); return o; }).filter(Boolean),
-    pics, inbox: list(s.inbox).map(c => { const k = C.safeCard(c); return k && k.kind !== 'pic' ? { ...k, id: id(c.id), ...(mats.some(m => m.id === c.m) ? { m: c.m } : {}), ...(c.g ? { g: 1 } : {}), ...(c.no ? { no: 1 } : {}) } : null; }).filter(Boolean),
+    pics, inbox: list(s.inbox).map(c => { const k = C.safeCard(c); return k && k.kind !== 'pic' ? { ...k, id: id(c.id), ...(mats.some(m => m.id === c.m) ? { m: c.m } : {}), ...(c.g ? { g: 1 } : {}), ...(c.no ? { no: c.no === 2 ? 2 : 1 } : {}) } : null; }).filter(Boolean),
     tests: list(s.tests).filter(t => day(t.day)).map(t => ({ day: t.day, pct: num(t.pct, 0), n: num(t.n, 0) })), best: num(s.best, 0),
     hist: Object.fromEntries(Object.entries(s.hist || {}).filter(([d, v]) => day(d) && Number.isFinite(v))), did: Object.fromEntries(Object.entries(s.did || {}).filter(([d, v]) => day(d) && Array.isArray(v)).map(([d, v]) => [d, v.filter(x => ['den', 'spoj', 'test', 'ustni'].includes(x))])),
   });
 }
 // Starší předměty obal nemají, dostanou první volný.
-export const clean = o => { const l = o.subjects.map(fix); for (const s of l) s.c ??= freeCover(l); return { v: 2, subjects: l }; };
+export const clean = o => { const l = o.subjects.map(fix); for (const s of l) s.c ??= freeCover(l); const learn = Object.fromEntries(Object.entries(o.learn || {}).filter(([k, x]) => /^[a-z]$/.test(k) && Array.isArray(x)).map(([k, x]) => [k, [num(x[0], 0), num(x[1], 0)]])); return { v: 2, subjects: l, learn }; };
 const mk = (text, topics) => C.weigh(C.parseNotes(text), text, topics).map(c => ({ ...c, id: C.uid() }));
 export function samples() {
   const t = C.today(), back = n => C.addDays(t, -n), m1 = C.uid(), m2 = C.uid(), en = getLang() === 'en', S1 = en ? SAMPLE_EN : SAMPLE, S2 = en ? SAMPLE2_EN : SAMPLE2;

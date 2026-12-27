@@ -1,6 +1,6 @@
 // Jazyk aplikace. Čeština je v kódu, angličtina v en.js pod českým zněním. Co chybí, zůstane česky a najde to tools/test.mjs.
 import EN from './en.js';
-const HEAD = 'Kujon tě naučí na zkoušku z tvých vlastních poznámek. Bez účtu, zdarma, všechno zůstává u tebe.';
+const HEAD = 'Kujon tě naučí na zkoušku z tvých vlastních poznámek. Bez účtu a zdarma. Bez tvého svolení se nic nikam neposílá.';
 let lang = globalThis.kujonLang?.() || 'cs'; const subs = [];
 export const getLang = () => lang;
 export const chosen = () => { try { return !!localStorage.getItem('kujon.jazyk'); } catch { return false; } };

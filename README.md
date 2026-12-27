@@ -1,6 +1,6 @@
 # Kujon – učení na zkoušky z vlastních poznámek
 
-Webová aplikace pro počítač i telefon. Zadáš předmět, datum zkoušky a body, nahraješ materiály a dostaneš denní plán, kartičky, testy a výpočet, kolik bodů ti chybí na známku. Bez účtu, bez serveru, bez měsíčních nákladů. Data zůstávají v prohlížeči (IndexedDB). Patří do rodiny [hrot.org](https://hrot.org). Stav: vydáno, verze 1.0.
+Webová aplikace pro počítač i telefon. Zadáš předmět, datum zkoušky a body, nahraješ materiály a dostaneš denní plán, kartičky, testy a výpočet, kolik bodů ti chybí na známku. Bez účtu a bez měsíčních nákladů. Data zůstávají v prohlížeči (IndexedDB), na server jde jen to, co člověk sám zaškrtne nebo odešle. Patří do rodiny [hrot.org](https://hrot.org). Stav: vydáno, verze v `version.json`.
 
 ## Stavba
 - **Zkoušky:** přehled všech předmětů, dnešní čas a společná zátěž na 14 dní.
@@ -8,8 +8,12 @@ Webová aplikace pro počítač i telefon. Zadáš předmět, datum zkoušky a b
 - **Průvodce** (`#novy`): sylabus → datum → body → forma a způsoby → materiály.
 
 ## Jak to funguje
-- **Materiály** (`js/files.js`): PDF, DOCX, PPTX, MD a TXT se čtou v prohlížeči. `parseNotes` v `js/core.js` najde vyznačené pojmy, otázky, body pod nadpisy, a v souvislém textu věty „X je …“ a letopočty.
-- **AI je dobrovolná a cizí:** appka připraví prompt, člověk ho vloží do své AI a odpověď vrátí zpátky. `js/ai.js` umí i přímé napojení uvnitř artefaktu, ale je vypnuté (artefakt nedeklaruje `sample`). Vlastní placený klíč ani server appka nemá a mít nemá.
+- **Materiály** (`js/files.js`): PDF, DOCX, PPTX, ODT, MD a TXT se čtou v prohlížeči a převedou na jednoduchý Markdown včetně tučného písma, barvy, zvýraznění, rámečků a tabulek. `parseNotes` v `js/core.js` najde vyznačené pojmy, otázky, body pod nadpisy, a v souvislém textu věty „X je …“ a letopočty.
+- **AI je dobrovolná a cizí:** appka připraví prompt, člověk ho vloží do své AI a odpověď vrátí zpátky. `js/ai.js` umí i přímé napojení uvnitř artefaktu, ale je vypnuté (artefakt nedeklaruje `sample`). Vlastní placený klíč appka nemá a mít nemá.
+- **Co je důležité:** seznam v aplikaci (`guide()` v `js/app.js`) smí slibovat jen to, co `parseNotes` opravdu umí. Hlídá to `tools/test.mjs`.
+- **Server** (`server/`, Cloudflare Worker `kujon-notes` a D1, bezplatný tarif): sbírá zápisky, u kterých to člověk zaškrtl (políčko je vždycky vypnuté a po nahrání se zase vypne), a hodnocení, které sám odeslal. Jediné místo v aplikaci, které něco posílá, je `js/share.js`. Kujon se z nich neučí sám: slouží jako další zkušební texty, podle kterých se ručně upravují pravidla čtení. Zápisky se mažou po roce, hodnocení po dvou. Nic odtud do repozitáře nepatří.
+- **Učení v prohlížeči** (`tally`, `learned`): když někdo z jednoho druhu odhadů většinu vyhazuje, chodí mu příště předem odškrtnuté.
+- **Zkoušky čtení** (`tools/deep/`): vymyšlené předměty v češtině a angličtině se vyrobí jako skutečné soubory (`make.py`) a přečtou v prohlížeči (`run.cjs`). Výsledek je podíl předem určených důležitých věcí, které Kujon našel. `tools/server.mjs` zkouší server a `tools/share.cjs` zaškrtávátko a hodnocení.
 - **Opakování:** FSRS (ts-fsrs 5.4.2), cílová vybavitelnost 90 %. Do plánu se počítá první odpověď dne v denní dávce, den končí ve 4 ráno.
 - **Plán:** nové kartičky se rozdělí do pracovních dní, poslední tři dny se vše zopakuje. Zkoušky nanečisto rozvrhuje `milestones`.
 - **Nalejvárna** (`cramPick`): když zbývají nejvýš tři dny, vybere podle důležitosti jen to, co se vejde do času, a den předem to zopakuje.
