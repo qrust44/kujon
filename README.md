@@ -56,3 +56,8 @@ Jméno, verze a stav jsou nahoře v `js/ui.js`, verze a stav i ve `version.json`
 
 ## Zatím chybí
 Návod „Přidat na plochu“ jako v Soustu, synchronizace mezi zařízeními jinak než zálohou.
+
+## Licence
+Vlastní kód, texty a obrázky: [MIT](LICENSE), © Hrot. Cizí části mají dál svou licenci:
+- písma ve `fonts/`: SIL OFL
+- knihovny ve `vendor/`: pdf.js Apache 2.0, fflate a ts-fsrs MIT
