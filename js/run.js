@@ -4,19 +4,24 @@ import * as C from './core.js';
 import * as AI from './ai.js';
 import { blot } from './blot.js';
 import { buddy } from './pose.js';
+import * as Streak from './streak.js';
 import * as Say from './say.js';
 import * as Pics from './pics.js';
 import { app, $, esc, fmt, rich, pl, cards, KIND, save, render, toast, go, find, icon, dialog } from './ui.js';
 
 const sub = () => find(app.run?.sid), get = id => sub()?.cards.find(c => c.id === id);
-const did = (s, k) => { const t = C.today(); (s.did[t] ||= []).includes(k) || s.did[t].push(k); s.hist[t] = C.readiness(C.active(s), t); };
+// Hotová věc dne. Když tím série dosáhne nálepky, ukáže se hned.
+const did = (s, k) => { const t = C.today(), before = Streak.streak(); (s.did[t] ||= []).includes(k) || s.did[t].push(k); s.hist[t] = C.readiness(C.active(s), t); const st = Streak.earned(before); if (st) { app.sticker = st; toast(tr('Nová nálepka: {0}', st)); } };
 const known = s => { const seen = C.active(s).filter(c => c.fs); return seen.length >= 4 ? seen : C.active(s); };
 
 export function begin(s, type, mode, force) {
+  app.sticker = null;
   const t = C.today(), base = { sid: s.id, type, seed: Math.random().toString(36).slice(2, 6), t0: Date.now() };
   if (type === 'den') {
-    const q = C.queue(s, t, force); if (!q.length) return toast(tr('Na dnešek nic nezbývá.'));
-    app.run = { ...base, q: q.map(c => ({ id: c.id, mode: C.pickMode(c, s, t) })) };
+    let q = C.queue(s, t, force); if (!q.length) return toast(tr('Na dnešek nic nezbývá.'));
+    // Pět minut (v tramvaji, ve frontě): jen tolik z dnešní dávky, kolik se vejde, zbytek počká na později.
+    if (mode === 'kratce') { let sec = 0; q = q.filter((c, i) => { const ok = i < 3 || sec < 300; sec += C.seconds(c); return ok; }); }
+    app.run = { ...base, short: mode === 'kratce', q: q.map(c => ({ id: c.id, mode: C.pickMode(c, s, t) })) };
   } else if (type === 'cvik') {
     const q = known(s).filter(c => mode ? C.playable(c, mode, s.cards) : true).sort((a, b) => C.recall(a, t) - C.recall(b, t)).slice(0, 12);
     if (!q.length) return toast(tr('Na tenhle způsob zatím nemáš vhodné kartičky.'));
@@ -53,7 +58,7 @@ const blank = () => ({ show: false, text: '', ticks: {}, pick: null, ok: null, n
 
 // Po dokončení nabídne rovnou další věc na dnešek, ať není potřeba ji hledat.
 const back = () => { const n = app.next?.(app.run.sid); return `${n ? `<button class="btn big" data-a="${n.x.k}" data-id="${n.s.id}">${tr('Dál: {0}{1}', esc(n.x.n.toLowerCase()), n.s.id === app.run.sid ? '' : `, ${esc(n.s.name)}`)}</button>` : ''}<button class="btn${n ? ' line' : ' big'}" data-a="endrun">${tr('Hotovo')}</button>`; };
-const end = (h, p, extra = '') => `<div class="wrap end">${buddy('jasa')}<h1>${h}</h1><p>${p}</p><div class="row">${back()}${extra}</div></div>`;
+const end = (h, p, extra = '') => `<div class="wrap end">${buddy('jasa')}<h1>${h}</h1><p>${p}</p>${app.sticker ? `<p class="newstk"><i aria-hidden="true">★</i><span>${tr('Nová nálepka: {0}', esc(app.sticker))}</span></p>` : ''}<div class="row">${back()}${extra}</div></div>`;
 const top = (n, of, right = '') => `<div class="row nowrap"><div class="prog" role="progressbar" aria-label="${tr('Postup')}" aria-valuemin="0" aria-valuemax="${of}" aria-valuenow="${n}"><i style="width:${n / of * 100}%"></i></div><span class="sm">${tr('{0} z {1}', n, of)}</span>${right}</div>`;
 const ticks = (c, st, pre = '') => `<div class="ticks">${C.points(c.a).map((p, i) => `<label><input type="checkbox" id="t${pre}${i}" data-tick="${pre}${i}"${st[pre + i] ? ' checked' : ''}><span>${fmt(p)}</span></label>`).join('')}</div>`;
 const share = (c, st, pre = '') => { const n = C.points(c.a).length; let k = 0; for (let i = 0; i < n; i++) if (st[pre + i]) k++; return k / n; };
@@ -72,7 +77,7 @@ const rates = (c, sug) => `<div class="rates">${[tr('Nevím'), tr('Těžké'), t
 function vCards() {
   const R = app.run, s = sub();
   while (R.q.length && !get(R.q[0].id)) R.q.shift();
-  if (!R.q.length) return end(R.type === 'den' ? tr('Dnešní dávka hotová') : tr('Procvičeno'), `${cards(R.total)}, ${R.missed ? `${tr('z toho')} ` + pl(R.missed, 'napoprvé nevyšla', 'napoprvé nevyšly', 'napoprvé nevyšlo') : tr('všechno na první pokus')}.`, R.undo ? `<button class="txt" data-a="undo">${tr('Vrátit poslední')}</button>` : '');
+  if (!R.q.length) return end(R.short ? (C.queue(s, C.today()).length ? tr('Pět minut hotovo') : tr('Dnešní dávka hotová')) : R.type === 'den' ? tr('Dnešní dávka hotová') : tr('Procvičeno'), `${cards(R.total)}, ${R.missed ? `${tr('z toho')} ` + pl(R.missed, 'napoprvé nevyšla', 'napoprvé nevyšly', 'napoprvé nevyšlo') : tr('všechno na první pokus')}.`, R.undo ? `<button class="txt" data-a="undo">${tr('Vrátit poslední')}</button>` : '');
   const { id, mode } = R.q[0], c = get(id), seed = R.seed + (R.seen[id] || 0), w = C.written(c); let q = c.q, body = '', foot = '';
   const next = `<div class="row"><button class="btn big grow" data-a="next">${tr('Dál')}</button>${R.ok && mode !== 'psani' ? `<button class="btn line" data-a="guess">${tr('Byl to jen tip')}</button>` : ''}${R.ok === false && mode === 'psani' ? `<button class="btn line" data-a="accept1">${tr('Uznat jako správné')}</button>` : ''}</div>`;
   const verdict = R.ok === null ? '' : `<p class="verdict" role="status"><b>${R.ok ? tr('Správně.') : tr('Vedle.')}</b>${R.ok ? '' : ` ${tr('Správně je: {0}', fmt(mode === 'psani' ? w.a : c.a))}`}</p>`;
@@ -95,7 +100,7 @@ function rateIt(r) {
   if (first && r === 1) R.missed++;
   R.seen[c.id] = (R.seen[c.id] || 0) + 1; R.q.shift();
   if (r === 1 && R.seen[c.id] < 6) R.q.splice(Math.min(4, R.q.length), 0, it); else R.done++;
-  Object.assign(R, blank()); if (!R.q.length && R.type === 'den') did(s, 'den'); save(); render(); scrollTo(0, 0);
+  Object.assign(R, blank()); if (!R.q.length && R.type === 'den') did(s, R.short && C.queue(s, t).length ? 'kratce' : 'den'); save(); render(); scrollTo(0, 0);
 }
 
 function vSpoj() {

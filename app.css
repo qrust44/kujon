@@ -282,3 +282,14 @@ dialog{width:min(560px,calc(100vw - 28px));border:0;border-top:14px solid var(--
 
 /* Read out, not shown (the ruler days: the full date and plan for a screen reader). */
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* série a nálepky na přehledu */
+.streak{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;margin:0 0 22px;padding:14px 16px;border:2px solid var(--line);border-radius:16px}
+.streak .sk{display:grid;justify-items:center;line-height:1}.streak .sk b{font-size:34px}.streak .sk span{font-size:13px;color:var(--mut)}
+.streak .sm2 b{display:block;font-size:17px}.streak .sm2 small{display:block;font-size:14px;color:var(--mut);line-height:1.35}
+.streak .stk{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:4px 0 0;padding:0}
+.streak .stk li{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line);color:var(--mut);font-weight:800;font-size:14px}
+.streak .stk li.on{border:2px solid var(--ink);background:var(--ink);color:var(--bg);transform:rotate(-6deg)}
+.streak .stk li.on:nth-child(even){transform:rotate(5deg)}
+.newstk{display:inline-flex;gap:10px;align-items:center;font-weight:700;padding:8px 14px;border:2px solid var(--ink);border-radius:99px}.newstk i{font-style:normal}
+.btn.kr{margin:10px 0 0}

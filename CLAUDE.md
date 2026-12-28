@@ -1,6 +1,6 @@
 # Pravidla tohoto repozitáře (Kujon)
 
-- **Kontrola před pushem:** spustit `python3 tools/check.py` (hlídá i verzi v `sw.js`) a `node tools/en.cjs`, který v prohlížeči hledá zapomenutou češtinu v anglické verzi a přetékání. Při každé změně souborů zvednout verzi v `js/ui.js`, `sw.js` a `version.json`.
+- **Kontrola před pushem:** spustit `python3 tools/check.py` (hlídá i verzi v `sw.js`), `node tools/en.cjs`, který v prohlížeči hledá zapomenutou češtinu v anglické verzi a přetékání, a `node tools/streak.cjs` (série, nálepky a 5 minut). Při každé změně souborů zvednout verzi v `js/ui.js`, `sw.js` a `version.json`.
 - **Jazyky:** zdrojové texty jsou česky v kódu, anglický překlad v `js/en.js` (volá se přes `tr()`). Každý nový text přidat i tam.
 
 <!-- společná pravidla: začátek (zdroj je qrust44/hrot tools/rules/shared.md; měnit tam a zkopírovat do všech projektů) -->

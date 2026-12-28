@@ -17,3 +17,21 @@ jobs:
           node-version: 22
       - run: node tools/test.mjs
       - run: node tools/server.mjs
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Aplikace v prohlížeči (celý průchod, angličtina, série a 5 minut)
+        run: |
+          python3 -m http.server 8123 >/dev/null 2>&1 &
+          sleep 1
+          node tools/e2e.cjs
+          node tools/en.cjs
+          node tools/streak.cjs
