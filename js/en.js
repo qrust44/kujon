@@ -275,7 +275,6 @@ export default {
   "Dnes {0} učení": "Today: {0} of study",
   "Na dnešek máš hotovo": "You’re done for today",
   "Můžeš si něco procvičit navíc, nebo si dát volno.": "You can practise something extra, or take the time off.",
-  "Začít: {0}, {1}": "Start: {0}, {1}",
   "Začít": "Start",
   ", nalejvárna": ", cramming",
   "· ukázka": "· example",

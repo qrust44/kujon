@@ -279,3 +279,6 @@ dialog{width:min(560px,calc(100vw - 28px));border:0;border-top:14px solid var(--
 .bx[hidden]{display:none}
 .thumb{text-align:left;cursor:pointer}
 .thumb img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px}
+
+/* Read out, not shown (the ruler days: the full date and plan for a screen reader). */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

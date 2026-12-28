@@ -13,6 +13,14 @@ const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder
 const meta = o => [['cs', 'en'].includes(o.lang) ? o.lang : '', ['vs', 'ss', 'zs'].includes(o.level) ? o.level : ''];
 const day = t => new Date(t).toISOString().slice(0, 10);
 
+// An IPv6 /64 block counts as one address: a phone gets billions of them, so the limit would mean nothing.
+export function netOf(ip) {
+  if (!ip.includes(':')) return ip;
+  const [a, b = ''] = ip.split('::'), L = a ? a.split(':') : [], R = b ? b.split(':') : [];
+  const all = ip.includes('::') ? [...L, ...Array(Math.max(0, 8 - L.length - R.length)).fill('0'), ...R] : L;
+  return all.slice(0, 4).map(x => (parseInt(x, 16) || 0).toString(16)).join(':') + '::/64';
+}
+
 export async function clean(env, now) {
   await env.DB.batch([env.DB.prepare('DELETE FROM rate WHERE day < ?').bind(day(now)), env.DB.prepare('DELETE FROM notes WHERE ts < ?').bind(now - YEAR), env.DB.prepare('DELETE FROM feedback WHERE ts < ?').bind(now - 2 * YEAR)]);
 }
@@ -29,7 +37,7 @@ async function handle(req, env, now) {
     await DB.batch([DB.prepare('DELETE FROM notes WHERE id = ?').bind(o.id), DB.prepare('UPDATE feedback SET note = NULL, dropped = NULL WHERE note = ?').bind(o.id)]); return { status: 200, body: { ok: 1 } };
   }
   if (!['/v1/notes', '/v1/feedback'].includes(url.pathname)) return no(404, 'path');
-  const h = (await sha(`${env.SALT}|${day(now)}|${req.headers.get('CF-Connecting-IP') || ''}`)).slice(0, 32);
+  const h = (await sha(`${env.SALT}|${day(now)}|${netOf(req.headers.get('CF-Connecting-IP') || '')}`)).slice(0, 32);
   const r = await DB.prepare('INSERT INTO rate (h, day, n) VALUES (?, ?, 1) ON CONFLICT (h, day) DO UPDATE SET n = n + 1 RETURNING n').bind(h, day(now)).first(); if (r.n > PER_DAY) return no(429, 'rate');
   const [lang, level] = meta(o), v = str(o.v, 12);
   if (url.pathname === '/v1/notes') {
